@@ -3,8 +3,13 @@ description: 'Runs all LUnit tests in LabVIEW project using LUnit CLI'
 
 inputs:
   project-path:
-    description: 'Path to LabVIEW project'
-    required: true
+    description: 'Path to LabVIEW project. Either project-path or path must be set.'
+    required: false
+    default: ''
+  path:
+    description: 'Alias for project-path. Takes precedence if both are set.'
+    required: false
+    default: ''
   log-dir-path:
     description: 'Log output directory'
     required: false
@@ -21,12 +26,18 @@ inputs:
 runs:
   using: "composite"
   steps:
+      - run: |
+          if ("${{ inputs.path }}${{ inputs.project-path }}" -eq "") {
+            Write-Error "Either 'project-path' or 'path' must be set."
+            exit 1
+          }
+        shell: powershell
       - run: if not exist "%GITHUB_WORKSPACE%\${{ inputs.log-dir-path }}" mkdir "%GITHUB_WORKSPACE%\${{ inputs.log-dir-path }}"
         shell: cmd
       - run: |
           LabVIEWCLI `
             -OperationName LUnit `
-            -ProjectPath "${{ github.workspace }}\${{ inputs.project-path }}" `
+            -ProjectPath "${{ github.workspace }}\${{ inputs.path || inputs.project-path }}" `
             -TestRunners 1 `
             -LabVIEWPath $env:LabVIEWPath `
             -PortNumber $env:LabVIEWPort `
