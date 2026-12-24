@@ -54,6 +54,8 @@ A machine starts from three disks on top of each other:
 
 The Hyper-V machine is created once, with a fixed network address and TPM. Only its disks change.
 
+In the automated trial on GitHub, without NI software, the base disk took 6 minutes, a build 6.5 minutes and a reset 51 seconds.
+
 During a rebuild the machine takes no jobs, because the new disk is built in the same machine.
 The old disk is kept until the new one has passed `verify/`. If anything fails, the machine returns to the old disk.
 With `-KeepFailed` it stays on the failed disk so you can look at it.
