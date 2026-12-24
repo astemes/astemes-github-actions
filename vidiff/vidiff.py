@@ -267,7 +267,7 @@ def main():
     parser.add_argument("--base", default="", help="commit to compare with; default from the GitHub event")
     parser.add_argument("--head", default="", help="commit to show; default from the GitHub event, or HEAD")
     parser.add_argument("--path", default="", help="only compare files in this folder")
-    parser.add_argument("--output", type=pathlib.Path, help="HTML file to write")
+    parser.add_argument("--output", type=pathlib.Path, help="HTML file to write, or a folder for it")
     parser.add_argument("--summary", type=pathlib.Path, help="also write a short Markdown summary")
     parser.add_argument("--image", default=DEFAULT_IMAGE, help="LabVIEW container (default: %(default)s)")
     parser.add_argument("--timeout", type=int, default=120, help="seconds allowed per VI (default: %(default)s)")
@@ -297,7 +297,9 @@ def main():
                 "title": git("log", "-1", "--format=%s", head, cwd=repo).strip(),
                 "text_diff": lambda file: git("diff", "-M", "--unified=1", base, head, "--",
                                               *{file["old_path"], file["path"]}, cwd=repo)}
-        output = args.output or pathlib.Path(f"{name.split('/')[-1]}-changes-{head[:9]}.html")
+        output = args.output or pathlib.Path(".")
+        if output.suffix.lower() != ".html":
+            output = output / f"{name.split('/')[-1]}-changes-{head[:9]}.html"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(report.render(files, info), encoding="utf-8", errors="replace")
         if args.summary:
