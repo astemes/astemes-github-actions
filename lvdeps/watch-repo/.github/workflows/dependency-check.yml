@@ -1,0 +1,62 @@
+# The weekly dependency check. This repository must be private: the log, the report and the
+# overview issue name the checked repositories and their packages.
+name: Dependency check
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dependency-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Refuse to run in a public repository
+        if: ${{ !github.event.repository.private }}
+        run: |
+          echo "::error::Make this repository private first."
+          exit 1
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-github-actions
+          path: tools
+      - name: Sign in as the GitHub App
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.LVDEPS_APP_ID }}
+          private-key: ${{ secrets.LVDEPS_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - name: List the packages in the public sources
+        run: |
+          tools/lvdeps/install-lvpm.sh "$RUNNER_TEMP/lvpm"
+          "$RUNNER_TEMP/lvpm/lvpm" search --all --json > "$RUNNER_TEMP/catalog.jsonl"
+      - name: Read NI's CVE records
+        run: |
+          if ! tools/lvdeps/fetch-ni-cves.sh "$RUNNER_TEMP/ni-cves.json"; then
+            echo "::warning::NI's current CVE records could not be read, so an older copy is used."
+            cp tools/lvdeps/ni-cves.json "$RUNNER_TEMP/ni-cves.json"
+          fi
+      - name: Check the repositories
+        env:
+          LVDEPS_TOKEN: ${{ steps.app.outputs.token }}
+          PYTHONPATH: tools
+          # Set the repository variable LVDEPS_OPEN_ISSUES to true once the first report looks right.
+          OPEN_ISSUES: ${{ vars.LVDEPS_OPEN_ISSUES == 'true' && '--open-issues' || '' }}
+        run: |
+          status=0
+          python3 -m lvdeps watch $OPEN_ISSUES --config lvdeps.toml --advisories advisories \
+            --overview-repository "$GITHUB_REPOSITORY" --ni "$RUNNER_TEMP/ni-cves.json" \
+            --catalog "$RUNNER_TEMP/catalog.jsonl" --sbom-folder out/sbom --output out/report.md || status=$?
+          if [ -f out/report.md ]; then head -c 1000000 out/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit $status
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dependencies
+          path: out
+          retention-days: 30

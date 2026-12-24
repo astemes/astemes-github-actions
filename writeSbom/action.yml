@@ -1,0 +1,37 @@
+name: 'Write bill of materials'
+description: 'Writes a CycloneDX file with the VI packages, LabVIEW version and NI packages a build uses. Needs Python 3.11 or later.'
+inputs:
+  output-path:
+    description: 'The file to write, relative to the workspace'
+    required: false
+    default: 'bom.cdx.json'
+  version:
+    description: 'The version of the build'
+    required: false
+    default: ''
+outputs:
+  file-path:
+    description: 'The full path of the file'
+    value: ${{ steps.write.outputs.file-path }}
+runs:
+  using: "composite"
+  steps:
+    - name: Write bill of materials
+      id: write
+      shell: powershell
+      env:
+        OUTPUT_PATH: ${{ inputs.output-path }}
+        BUILD_VERSION: ${{ inputs.version }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $env:PYTHONPATH = Split-Path $env:GITHUB_ACTION_PATH
+        $file = [IO.Path]::GetFullPath([IO.Path]::Combine($env:GITHUB_WORKSPACE, $env:OUTPUT_PATH))
+        $options = @()
+        if (Get-Command nipkg -ErrorAction SilentlyContinue) {
+          $list = Join-Path $env:RUNNER_TEMP 'nipkg-installed.txt'
+          nipkg list-installed | Out-File $list -Encoding utf8
+          $options = @('--nipkg-list', $list)
+        }
+        python -m lvdeps sbom $env:GITHUB_WORKSPACE --name $env:GITHUB_REPOSITORY "--version=$env:BUILD_VERSION" --output $file @options
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "file-path=$file" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
