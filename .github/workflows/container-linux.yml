@@ -24,11 +24,15 @@ jobs:
         with:
           repository: astemes/astemes-gh-actions-sandbox
           path: sandbox
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-lunit-cli
+          path: lunit-cli
       - name: Pull image
         run: |
           s=$(date +%s); docker pull -q nationalinstruments/labview:2026q3-linux; echo "TIMING pull $(( $(date +%s)-s )) s"
           docker images; df -h /
-      - name: Try everything
+      - name: Install LUnit, test, check and build
         run: docker run --name lv -v "$PWD:/ws" nationalinstruments/labview:2026q3-linux bash /ws/tests/container/linux.sh
       - uses: actions/upload-artifact@v7
         if: always()
