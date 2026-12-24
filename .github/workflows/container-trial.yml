@@ -1,8 +1,9 @@
 # Trial: what NI's LabVIEW containers can do on GitHub-hosted runners. Publishes nothing.
-name: Container trial
+name: Container trial (Windows)
 on:
   push:
     branches: [claude/project-thread-mr1y89]
+    paths: ['tests/container/*.ps1']
 permissions:
   contents: read
 concurrency:
@@ -64,31 +65,5 @@ jobs:
         if: always()
         with:
           name: out-${{ matrix.os }}
-          path: out
-          retention-days: 3
-  linux:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/checkout@v6
-        with:
-          repository: astemes/astemes-lunit
-          path: lunit
-          submodules: recursive
-      - uses: actions/checkout@v6
-        with:
-          repository: astemes/astemes-gh-actions-sandbox
-          path: sandbox
-      - name: Pull image
-        run: |
-          s=$(date +%s); docker pull -q nationalinstruments/labview:2026q3-linux; echo "TIMING pull $(( $(date +%s)-s )) s"
-          docker images; df -h /
-      - name: Try everything
-        run: docker run --name lv -v "$PWD:/ws" nationalinstruments/labview:2026q3-linux bash /ws/tests/container/linux.sh
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: out-linux
           path: out
           retention-days: 3
