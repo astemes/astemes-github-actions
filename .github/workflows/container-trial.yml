@@ -1,0 +1,94 @@
+# Trial: what NI's LabVIEW containers can do on GitHub-hosted runners. Publishes nothing.
+name: Container trial
+on:
+  push:
+    branches: [claude/project-thread-mr1y89]
+permissions:
+  contents: read
+concurrency:
+  group: container-trial
+  cancel-in-progress: true
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-lunit
+          path: lunit
+          submodules: recursive
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-gh-actions-sandbox
+          path: sandbox
+      - name: Machine
+        run: |
+          docker version
+          docker images
+          Get-PSDrive -PSProvider FileSystem | Format-Table
+      - name: Pull image
+        run: |
+          $t = Measure-Command { docker pull -q nationalinstruments/labview:2026q3-windows | Out-Host }
+          "TIMING pull $([int]$t.TotalSeconds) s"
+          docker images
+          Get-PSDrive -PSProvider FileSystem | Format-Table
+          if (-not (docker images -q nationalinstruments/labview)) { exit 1 }
+      - name: Start container
+        run: |
+          $t = Measure-Command { docker run -d --name lv -m 12g --cpus 4 -v "${env:GITHUB_WORKSPACE}:C:\ws" nationalinstruments/labview:2026q3-windows ping -t localhost | Out-Host }
+          "TIMING container start $([int]$t.TotalSeconds) s"
+          docker ps -a
+      - name: Look inside
+        run: docker exec lv powershell -File C:\ws\tests\container\Look-Inside.ps1
+      - name: First LabVIEW start (mass compile of a small folder)
+        run: docker exec lv powershell -File C:\ws\tests\container\Mass-Compile.ps1
+      - name: Install packages with lvpm
+        if: always()
+        run: docker exec lv powershell -File C:\ws\tests\container\Install-Packages.ps1
+      - name: Unit tests
+        if: always()
+        run: docker exec lv powershell -File C:\ws\tests\container\Run-Tests.ps1
+      - name: Build
+        if: always()
+        run: docker exec lv powershell -File C:\ws\tests\container\Build.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: out-${{ matrix.os }}
+          path: out
+          retention-days: 3
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-lunit
+          path: lunit
+          submodules: recursive
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-gh-actions-sandbox
+          path: sandbox
+      - name: Pull image
+        run: |
+          s=$(date +%s); docker pull -q nationalinstruments/labview:2026q3-linux; echo "TIMING pull $(( $(date +%s)-s )) s"
+          docker images; df -h /
+      - name: Try everything
+        run: docker run --name lv -v "$PWD:/ws" nationalinstruments/labview:2026q3-linux bash /ws/tests/container/linux.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: out-linux
+          path: out
+          retention-days: 3
