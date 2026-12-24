@@ -43,26 +43,33 @@ jobs:
           $ErrorActionPreference = 'Continue'; $ProgressPreference = 'SilentlyContinue'
           Import-Module .\runner-vm\CiVm.psm1 -Force; Set-CiRoot D:\ci-selftest
           $cred = & (Get-Module CiVm) { Get-GuestCredential selftest }
+          $l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Any, 48123); $l.Start()
+          New-NetFirewallRule -Name t -DisplayName t -Direction Inbound -Protocol TCP -LocalPort 48123 -Action Allow | Out-Null
+          $lan = (Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias 'Ethernet*').IPAddress
           function Probe($what) {
-            Write-Host "--- $what"
-            Invoke-Command -VMName ci-selftest -Credential $cred {
-              foreach ($t in @('172.30.77.1',0),@('1.1.1.1',53),@('1.1.1.1',443),@('140.82.112.3',443)) {
-                if ($t[1]) { $c = [Net.Sockets.TcpClient]::new(); $ok = try { $c.ConnectAsync($t[0], $t[1]).Wait(4000) } catch { "$($_.Exception.InnerException.InnerException.Message)" } } else { $ok = Test-Connection $t[0] -Count 1 -Quiet }
-                "$($t -join ':') $ok"
+            $r = Invoke-Command -VMName ci-selftest -Credential $cred -ArgumentList $lan {
+              param($lan)
+              arp -d * 2>$null
+              foreach ($t in @('172.30.77.1',48123),@($lan,48123),@('1.1.1.1',443),@('140.82.112.3',443)) {
+                $c = [Net.Sockets.TcpClient]::new(); $ok = try { $c.ConnectAsync($t[0], $t[1]).Wait(3000) } catch { 'refused' }
+                "$($t[0])=$ok"
               }
-              "dns: " + [bool](Resolve-DnsName github.com -Type A -ErrorAction SilentlyContinue)
+              "dns=" + [bool](Resolve-DnsName github.com -Type A -QuickTimeout -ErrorAction SilentlyContinue)
+              "arp=" + [bool]((arp -a) -match '172.30.77.1 ')
             }
+            Write-Host "$what : $($r -join ' ')"
           }
-          Get-NetNat | Format-List Name,InternalIPInterfaceAddressPrefix,Active,Store
-          Get-NetIPAddress -AddressFamily IPv4 | Format-Table IPAddress,PrefixLength,InterfaceAlias
-          Get-NetIPInterface -AddressFamily IPv4 | Format-Table InterfaceAlias,Forwarding,ConnectionState
-          Resolve-DnsName github.com -Server 1.1.1.1 -Type A | Select -First 1 | Out-String
-          Invoke-Command -VMName ci-selftest -Credential $cred { ipconfig /all; route print -4 }
-          Probe 'as built'
-          Get-VMNetworkAdapterAcl ci-selftest | Format-Table Direction,RemoteIPAddress,RemoteMacAddress,Action
-          Get-VMNetworkAdapterAcl ci-selftest | Remove-VMNetworkAdapterAcl
-          Probe 'without access rules'
-          Stop-Service docker,hns -Force; Get-NetNat | ? Name -ne 'ci-nat' | Remove-NetNat -Confirm:$false
-          Probe 'without docker'
-          Set-NetIPInterface -AddressFamily IPv4 -Forwarding Enabled
-          Probe 'with forwarding'
+          function Clear-Acl { Get-VMNetworkAdapterAcl ci-selftest | Remove-VMNetworkAdapterAcl; Get-VMNetworkAdapterExtendedAcl -VMName ci-selftest | Remove-VMNetworkAdapterExtendedAcl }
+          $v4 = '10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','169.254.0.0/16','100.64.0.0/10'
+          function Deny($list) { foreach ($r in $list) { Add-VMNetworkAdapterAcl -VMName ci-selftest -RemoteIPAddress $r -Direction Both -Action Deny } }
+          Get-VMNetworkAdapterAcl ci-selftest | Select -First 2 | Format-List *
+          Clear-Acl; Probe 'none'
+          Deny $v4; Probe 'classic v4'
+          Clear-Acl; Deny '::/0'; Probe 'classic v6 only'
+          Clear-Acl; Deny ($v4 | ? { $_ -ne '172.16.0.0/12' }); Probe 'classic v4 without 172'
+          Clear-Acl; Deny ($v4 + '::/0'); Add-VMNetworkAdapterAcl -VMName ci-selftest -RemoteIPAddress 0.0.0.0/0 -Direction Both -Action Allow; Probe 'classic all, allow 0/0'
+          Clear-Acl; Deny $v4; Add-VMNetworkAdapterAcl -VMName ci-selftest -RemoteIPAddress 0.0.0.0/0 -Direction Both -Action Allow; Probe 'classic v4, allow 0/0'
+          Clear-Acl
+          $w = 100; foreach ($r in $v4 + '::/0') { foreach ($d in 'Inbound','Outbound') { Add-VMNetworkAdapterExtendedAcl -VMName ci-selftest -Action Deny -Direction $d -RemoteIPAddress $r -Weight ($w++) } }
+          Probe 'extended all'
+          Get-VMNetworkAdapterExtendedAcl -VMName ci-selftest | Format-Table Direction,RemoteIPAddress,Action,Weight
