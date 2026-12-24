@@ -26,6 +26,7 @@ runs:
         prerelease: true
     # Information only: the release is already published, and a problem here is just a warning.
     - name: Show unit test result on the release
+      continue-on-error: true
       if: github.ref_type == 'tag'
       run: |
         & "${{ github.action_path }}\..\unitTestResult\UnitTestResult.ps1" -ReleaseId $env:RELEASE_ID
