@@ -1,0 +1,207 @@
+# Existing repositories call these actions at @main, so everything here must pass before a merge.
+# Runs on GitHub-hosted machines with stand-ins for the LabVIEW tools, never on a LabVIEW runner.
+name: Compatibility
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  interface:
+    name: Action inputs and outputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m pip install pyyaml
+      - run: python3 tests/compat/check_contract.py
+
+  actions:
+    name: Actions with stand-in LabVIEW tools
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      # The same layout as in the existing repositories: their code in the workspace, and this
+      # repository below .github/actions.
+      - uses: actions/checkout@v6
+        with:
+          path: ./.github/actions
+      - name: Install the stand-in tools
+        run: ./.github/actions/tests/compat/Install-FakeCli.ps1
+        shell: powershell
+      - name: Make a small project
+        run: |
+          New-Item -ItemType Directory tests, source | Out-Null
+          Set-Content source/fake-package.nipkg 'not a real package'
+          git init --quiet   # the test reporter lists the files tracked by git
+          git add source
+        shell: powershell
+
+      - id: version
+        uses: ./.github/actions/getVersion
+      - id: lunit-passing
+        uses: ./.github/actions/runLUnit
+        env:
+          FAKE_LUNIT_REPORT: ${{ github.workspace }}\.github\actions\tests\compat\reports\passing.xml
+        with:
+          project-path: "tests"
+      - id: lunit-failing
+        continue-on-error: true
+        uses: ./.github/actions/runLUnit
+        env:
+          FAKE_LUNIT_REPORT: ${{ github.workspace }}\.github\actions\tests\compat\reports\failing.xml
+        with:
+          path: "tests"
+          log-dir-path: "logs-failing"
+      - id: lunit-failing-allowed
+        uses: ./.github/actions/runLUnit
+        env:
+          FAKE_LUNIT_REPORT: ${{ github.workspace }}\.github\actions\tests\compat\reports\failing.xml
+        with:
+          project-path: "source\\My Project.lvproj"
+          fail-on-error: false
+          log-dir-path: "logs-allowed"
+      - id: lunit-crash
+        continue-on-error: true
+        uses: ./.github/actions/runLUnit
+        env:
+          FAKE_CLI_EXIT: 1
+        with:
+          project-path: "tests"
+          log-dir-path: "logs-crash"
+      - id: lunit-gcli
+        uses: ./.github/actions/runLUnitGCLI
+        env:
+          FAKE_LUNIT_REPORT: ${{ github.workspace }}\.github\actions\tests\compat\reports\passing.xml
+        with:
+          project-path: "source\\project.lvproj"
+      - id: vi-analyzer
+        continue-on-error: true
+        uses: ./.github/actions/runVIAnalyzer
+        with:
+          path: "source"
+          log-dir-path: "logs-analyzer"
+      - id: build
+        uses: ./.github/actions/buildLVBuildSpec
+        with:
+          project-path: "source\\My Project.lvproj"
+          build-spec: "Package"
+          version: "1.2.3"
+      - id: build-non-versioned
+        uses: ./.github/actions/buildLVBuildSpecNonVersioned
+        with:
+          project-path: "source\\My Project.lvproj"
+          build-spec: "Package"
+      - uses: ./.github/actions/buildLVBuildSpecGCLI
+        with:
+          project-path: "source\\My Project.lvproj"
+          build-spec: "Package"
+          version: "1.2.3"
+      - id: build-vip
+        uses: ./.github/actions/buildVIPackage
+        with:
+          vipb-path: "source\\My Package.vipb"
+          lv-version: "20.0"
+          pkg-version: "1.2.3"
+      - id: build-vip-gcli
+        uses: ./.github/actions/buildVIPackageGCLI
+        with:
+          vipb-path: "source\\Package.vipb"
+          pkg-version: "1.2.3"
+      - id: build-nipkg
+        uses: ./.github/actions/buildNIPackageBuildSpec
+        with:
+          pkg-builder-solution-path: "source\\Solution.pbs"
+      - id: deploy-nipkg
+        uses: ./.github/actions/deployNIPackage
+        with:
+          package-path: "source\\fake-package.nipkg"
+          feed-path: "${{ runner.temp }}\\feed"
+      - uses: ./.github/actions/clearCompileCache
+      - uses: ./.github/actions/clearMutationHistory
+        with:
+          directory: "source"
+      - uses: ./.github/actions/linkToPPL
+        with:
+          project-path: "source\\project.lvproj"
+          ppl-path: "C:\\ppl"
+      - uses: ./.github/actions/massCompile
+        with:
+          path: "source"
+      - uses: ./.github/actions/setTSSeqVersion
+        with:
+          path: "source"
+          version: "1.2.3"
+      # Outside a tag, releaseFile must do nothing and still pass.
+      - uses: ./.github/actions/releaseFile
+        with:
+          file-path: "source\\fake-package.nipkg"
+      - uses: ./.github/actions/closeLabVIEW
+
+      - name: Check the results
+        run: ./.github/actions/tests/compat/Test-Results.ps1
+        shell: powershell
+        env:
+          RESULTS: |
+            {
+              "lunit-passing": "${{ steps.lunit-passing.outcome }}",
+              "lunit-failing": "${{ steps.lunit-failing.outcome }}",
+              "lunit-failing-allowed": "${{ steps.lunit-failing-allowed.outcome }}",
+              "lunit-crash": "${{ steps.lunit-crash.outcome }}",
+              "lunit-gcli": "${{ steps.lunit-gcli.outcome }}",
+              "vi-analyzer": "${{ steps.vi-analyzer.outcome }}",
+              "version": ${{ toJSON(steps.version.outputs.version) }},
+              "build": ${{ toJSON(steps.build.outputs.artifact-path) }},
+              "build-non-versioned": ${{ toJSON(steps.build-non-versioned.outputs.artifact-path) }},
+              "build-vip": ${{ toJSON(steps.build-vip.outputs.artifact-path) }},
+              "build-vip-gcli": ${{ toJSON(steps.build-vip-gcli.outputs.artifact-path) }},
+              "build-nipkg": ${{ toJSON(steps.build-nipkg.outputs.nipkg-path) }},
+              "deploy-nipkg": ${{ toJSON(steps.deploy-nipkg.outputs.package-version) }}
+            }
+
+  unit-test-result:
+    name: Unit test result on releases
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: python tests/unitTestResult/test_unit_test_result.py
+        shell: powershell
+
+  docs:
+    name: Documentation build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: ./.github/actions
+      - name: Install the libraries the PDF export needs
+        run: |
+          C:\msys64\usr\bin\pacman.exe -S --noconfirm --needed mingw-w64-x86_64-pango
+          "WEASYPRINT_DLL_DIRECTORIES=C:\msys64\mingw64\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        shell: powershell
+      - name: Make a small documentation folder
+        run: |
+          New-Item -ItemType Directory docs/10_Basics, docs/Style | Out-Null
+          Set-Content README.md '# Compatibility'
+          Set-Content docs/10_Basics/Basics.md '# Basics'
+          Set-Content docs/Style/style.css ''
+          Copy-Item .github/actions/tests/compat/logo.png docs/Style/logo.png
+        shell: powershell
+      - uses: ./.github/actions/buildDocs
+        with:
+          project-title: "Compatibility"
+          author: "Astemes"
+          initial-release: "2025"
+      # The release workflows call MkDocs directly after buildDocs, from the Python of the machine.
+      - name: Check the site and the PDF
+        run: |
+          python -m mkdocs --version
+          foreach ($file in 'site\index.html', 'site\Compatibility.pdf') {
+            if (-not (Test-Path $file)) { Write-Host "::error::buildDocs did not make $file"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+        shell: powershell

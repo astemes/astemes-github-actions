@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="LUnit" tests="4" failures="1" errors="1">
+  <testsuite name="Math Test.lvclass" tests="4" failures="1" errors="1">
+    <testcase name="Test Add.vi" classname="Math Test" time="0.01"/>
+    <testcase name="Test Subtract.vi" classname="Math Test" time="0.01"><failure message="Pass if Equal">Expected: 1 Actual: 2</failure></testcase>
+    <testcase name="Test Multiply.vi" classname="Math Test" time="0.01"><error message="Broken VI">Error 1003</error></testcase>
+    <testcase name="Test Divide.vi" classname="Math Test" time="0.01"><skipped/></testcase>
+  </testsuite>
+</testsuites>
