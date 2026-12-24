@@ -31,6 +31,18 @@ jobs:
         with:
           repository: astemes/astemes-gh-actions-sandbox
           path: sandbox
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-lunit-cli
+          path: lunit-cli
+      - name: Move Docker's storage to the D drive
+        run: |
+          if (-not (Test-Path D:\)) { 'no D drive'; exit 0 }
+          Stop-Service docker
+          New-Item -ItemType Directory -Force D:\docker, C:\ProgramData\docker\config | Out-Null
+          '{"data-root": "D:\\docker"}' | Set-Content C:\ProgramData\docker\config\daemon.json
+          Start-Service docker
+          docker info --format '{{.DockerRootDir}}'
       - name: Machine
         run: |
           docker version
