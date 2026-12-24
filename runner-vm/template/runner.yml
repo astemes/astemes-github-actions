@@ -1,0 +1,39 @@
+# Describes one customer's CI machine completely. After a change here, run
+# "ci-vm.ps1 rebuild" on the Hyper-V host. Unknown settings are reported as errors.
+
+# 1 to 12 lower-case letters, digits or dashes. The machine is named ci-<customer>.
+customer: astemes
+
+# Repos that may run jobs on this machine, as owner/name. With an empty list
+# the machine is built without a runner, which needs no GitHub token.
+repos: []
+#  - astemes/astemes-ci-runner
+
+# What a workflow writes after runs-on. Default: ci-<customer>.
+labels: [ci-astemes]
+
+vm:
+  cpus: 4
+  memoryGB: 8
+
+# The first one is what the shared actions use by default (LabVIEWPath, LabVIEWPort).
+# With several, give each its own port.
+labview: []
+#  - year: 2026
+#    bitness: 64
+#    port: 3363
+
+# Installed with NI Package Manager: LabVIEW, drivers and toolkits.
+ni:
+  # Read NI's licence agreements for the packages below before setting this to true.
+  acceptEulas: false
+  feeds: []
+#    - https://download.ni.com/support/nipkg/products/ni-l/ni-labview-2026/26.1/released
+  packages: []
+#    - ni-labview-2026-core-en
+#    - ni-labview-command-line-interface-x86
+#    - ni-viawin-labview-support
+
+# Environment variables for every job.
+env: {}
+#  LV_RTE_HEADLESS: '1'   # LabVIEW 2026 and later: always headless, needs no activation

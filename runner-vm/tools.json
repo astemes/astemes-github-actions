@@ -1,0 +1,17 @@
+{
+  "git": {
+    "version": "2.56.1.2",
+    "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe",
+    "sha256": "4666c08263a3d9e2b2631cc27a4b4b4fac67ce9815470b8fe10219dc09bd8b1f"
+  },
+  "runner": {
+    "version": "2.339.1",
+    "url": "https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-win-x64-2.339.1.zip",
+    "sha256": "f9db00513c1fd98332b2a58c3a4ddc9598074e90f729f465c71a3057048ec54d"
+  },
+  "lvpm": {
+    "version": "0.5.0",
+    "url": "https://github.com/labview-package-manager/lvpm/releases/download/v0.5.0/lvpm-x86_64-pc-windows-msvc.zip",
+    "sha256": "9d7bd0f3d91cf9c9b7376d9a6cc28699d4843476dde99d5974379d17264a5c4f"
+  }
+}
