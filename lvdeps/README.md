@@ -29,7 +29,7 @@ Python, .NET and GitHub Actions dependencies are left to Dependabot.
 
 One private repository checks all others, which need no change:
 
-1. Create a private repository and copy the contents of [`watch-repo`](watch-repo) into it.
+1. Create the private repository `astemes-dependency-watch` and copy the contents of [`watch-repo`](watch-repo) into it.
 2. Create a GitHub App in the organization with the repository permissions **Contents: read** and **Issues: read and write**, and install it on all repositories. Use an App of its own, because its key can read all code.
 3. Save the App's id and private key as the repository secrets `LVDEPS_APP_ID` and `LVDEPS_APP_PRIVATE_KEY`.
 4. Run the workflow once and read the report in the run's summary.
