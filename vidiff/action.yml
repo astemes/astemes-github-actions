@@ -1,0 +1,122 @@
+name: 'VI Diff Action'
+description: 'Compares the changed VIs of two commits with LabVIEW and makes one HTML report that opens without LabVIEW'
+
+inputs:
+  repository-path:
+    description: 'Folder with the checkout, made with fetch-depth: 0'
+    required: false
+    default: '.'
+  base:
+    description: 'Commit to compare with. By default the start of the pull request, or the previous push.'
+    required: false
+    default: ''
+  head:
+    description: 'Commit to show. By default the commit of the pull request or push.'
+    required: false
+    default: ''
+  path:
+    description: 'Only compare files in this folder'
+    required: false
+    default: ''
+  image:
+    description: 'LabVIEW container image, LabVIEW 2026 Q1 or later on Linux'
+    required: false
+    default: 'nationalinstruments/labview:2026q3-linux'
+  timeout-seconds:
+    description: 'Time allowed for one VI'
+    required: false
+    default: '120'
+  retention-days:
+    description: 'Days to keep the report with the run'
+    required: false
+    default: '30'
+  comment:
+    description: 'Link the report from the pull request'
+    required: false
+    default: 'true'
+  pages:
+    description: 'auto publishes the report below ci/ on GitHub Pages if the repository is public and has a gh-pages branch. false never does.'
+    required: false
+    default: 'auto'
+outputs:
+  vi-count:
+    description: 'Number of changed VIs'
+    value: ${{ steps.compare.outputs.vi-count }}
+  report-url:
+    description: 'Link to the report stored with the run, empty if no VI changed'
+    value: ${{ steps.upload.outputs.artifact-url }}
+  page-url:
+    description: 'Link to the report on GitHub Pages, if it was published'
+    value: ${{ steps.pages.outputs.address }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Compare the VIs
+      id: compare
+      run: |
+        python3 "$ACTION_PATH/vidiff.py" --repository "$REPOSITORY_PATH" --base "$BASE" --head "$HEAD" \
+          --path "$ONLY_PATH" --image "$IMAGE" --timeout "$TIMEOUT" \
+          --output "$RUNNER_TEMP/vidiff-report/$NAME-changes-$GITHUB_RUN_NUMBER.html" \
+          --summary "$RUNNER_TEMP/vidiff-summary.md"
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        REPOSITORY_PATH: ${{ inputs.repository-path }}
+        BASE: ${{ inputs.base }}
+        HEAD: ${{ inputs.head }}
+        ONLY_PATH: ${{ inputs.path }}
+        IMAGE: ${{ inputs.image }}
+        TIMEOUT: ${{ inputs.timeout-seconds }}
+        NAME: ${{ github.event.repository.name }}
+    - name: Store the report
+      id: upload
+      if: ${{ !cancelled() && steps.compare.outputs.report != '' }}
+      uses: actions/upload-artifact@v7
+      with:
+        path: ${{ steps.compare.outputs.report }}
+        archive: false   # so that it opens in the browser instead of downloading as a zip file
+        overwrite: true
+        retention-days: ${{ inputs.retention-days }}
+    - name: Publish on GitHub Pages
+      id: pages
+      # Never for a private repository, because the site would be public.
+      if: >-
+        ${{ !cancelled() && steps.compare.outputs.report != '' && inputs.pages == 'auto'
+        && github.event.repository.private == false
+        && !github.event.pull_request.head.repo.fork }}
+      continue-on-error: true
+      run: python3 "$ACTION_PATH/pages.py" --report "$REPORT" --commit "$COMMIT" --title "$TITLE"
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        REPORT: ${{ steps.compare.outputs.report }}
+        COMMIT: ${{ steps.compare.outputs.head }}
+        TITLE: ${{ github.event.pull_request.title || github.event.head_commit.message }}
+        GITHUB_TOKEN: ${{ github.token }}
+    - name: Show the summary on the run
+      if: ${{ !cancelled() && steps.upload.outputs.artifact-url != '' }}
+      run: |
+        {
+          echo "### VI changes"; echo
+          echo "[Open the report]($ARTIFACT_URL)"; echo
+          cat "$RUNNER_TEMP/vidiff-summary.md"
+        } >> "$GITHUB_STEP_SUMMARY"
+      shell: bash
+      env:
+        ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+    - name: Link the report from the pull request
+      # The token of an outside pull request may not comment. The report is then only on the run.
+      if: >-
+        ${{ !cancelled() && inputs.comment == 'true' && steps.compare.outputs.head != ''
+        && github.event.pull_request && !github.event.pull_request.head.repo.fork }}
+      continue-on-error: true
+      run: bash "$ACTION_PATH/comment.sh"
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        GH_TOKEN: ${{ github.token }}
+        PULL_REQUEST: ${{ github.event.pull_request.number }}
+        SUMMARY: ${{ runner.temp }}/vidiff-summary.md
+        ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        PAGE_URL: ${{ steps.pages.outputs.address }}
