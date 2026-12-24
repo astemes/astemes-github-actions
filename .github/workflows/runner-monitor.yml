@@ -27,14 +27,18 @@ jobs:
       - name: Get a token that may list runners
         id: app-token
         if: env.APP_ID != ''
+        continue-on-error: true   # without the permission this would send a failure mail every hour
         uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           permission-organization-self-hosted-runners: read
+      - name: Warn if the app may not list runners
+        if: env.APP_ID != '' && steps.app-token.outcome == 'failure'
+        run: echo "::warning::Runners are not monitored. The app needs the organization permission 'Self-hosted runners' (read)."
       - name: Check the runners
-        if: env.APP_ID != ''
+        if: steps.app-token.outputs.token != ''
         env:
           RUNNER_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_TOKEN: ${{ github.token }}
