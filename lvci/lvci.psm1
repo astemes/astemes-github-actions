@@ -1,0 +1,347 @@
+# Functions behind lvci.ps1. Written for Windows PowerShell 5.1, which every runner already has.
+Set-StrictMode -Version 2.0
+
+$script:OnWindows = [IO.Path]::DirectorySeparatorChar -eq '\'
+$script:TimeoutExitCode = 124
+
+function Resolve-WorkspacePath {
+    # Relative paths are relative to the workspace, or to the current directory outside GitHub Actions.
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not [IO.Path]::IsPathRooted($Path)) {
+        $root = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).ProviderPath }
+        $Path = Join-Path $root $Path
+    }
+    [IO.Path]::GetFullPath($Path)
+}
+
+function ConvertTo-CommandLine {
+    # .NET Framework takes one argument string, so quote by the rules Windows programs use to split it.
+    param([string[]]$Arguments)
+    $quoted = foreach ($argument in $Arguments) {
+        if ($argument -ne '' -and $argument -notmatch '[\s"]') {
+            $argument
+        } else {
+            # Backslashes are only special in front of a quote.
+            $escaped = $argument -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1'
+            '"' + $escaped + '"'
+        }
+    }
+    $quoted -join ' '
+}
+
+function Stop-ProcessTree {
+    param([Diagnostics.Process]$Process)
+    if ($Process.HasExited) { return }
+    try {
+        if ($script:OnWindows) {
+            & taskkill.exe /PID $Process.Id /T /F 2>&1 | Out-Null
+        } else {
+            $Process.Kill($true)
+        }
+        $Process.WaitForExit(10000) | Out-Null
+    } catch {
+        Write-Host "Could not stop process $($Process.Id): $_"
+    }
+}
+
+function Invoke-ProcessWithTimeout {
+    # Runs a program, shows its output as it arrives, and stops it at the time limit.
+    param(
+        [Parameter(Mandatory)][string]$FilePath,
+        [string[]]$Arguments = @(),
+        [Parameter(Mandatory)][double]$TimeoutSeconds
+    )
+    $startInfo = New-Object Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $FilePath
+    $startInfo.Arguments = ConvertTo-CommandLine $Arguments
+    $startInfo.UseShellExecute = $false
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+
+    $lines = New-Object Collections.Generic.List[string]
+    $timedOut = $false
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $process = [Diagnostics.Process]::Start($startInfo)
+    try {
+        $readers = @($process.StandardOutput, $process.StandardError)
+        $pending = @($readers[0].ReadLineAsync(), $readers[1].ReadLineAsync())
+        $exitedAt = $null
+        while ($pending[0] -or $pending[1]) {
+            $gotLine = $false
+            foreach ($i in 0, 1) {
+                if ($pending[$i] -and $pending[$i].IsCompleted) {
+                    $line = $pending[$i].Result
+                    if ($null -eq $line) {
+                        $pending[$i] = $null
+                    } else {
+                        $gotLine = $true
+                        $lines.Add($line)
+                        Write-Host $line
+                        $pending[$i] = $readers[$i].ReadLineAsync()
+                    }
+                }
+            }
+            if ($gotLine) { continue }
+            if ($process.HasExited) {
+                # LabVIEW outlives LabVIEWCLI and may hold on to its output, so do not wait for the end of it.
+                if ($null -eq $exitedAt) { $exitedAt = $clock.Elapsed.TotalSeconds }
+                if ($clock.Elapsed.TotalSeconds - $exitedAt -gt 2) { break }
+            } elseif ($clock.Elapsed.TotalSeconds -ge $TimeoutSeconds) {
+                $timedOut = $true
+                break
+            }
+            Start-Sleep -Milliseconds 50
+        }
+        # A program can close its output and keep running.
+        if (-not $timedOut -and -not $process.HasExited) {
+            $left = [Math]::Max(0, $TimeoutSeconds - $clock.Elapsed.TotalSeconds)
+            $timedOut = -not $process.WaitForExit([int][Math]::Min([int]::MaxValue, $left * 1000))
+        }
+    } finally {
+        # Also reached when the job is cancelled.
+        Stop-ProcessTree $process
+    }
+    [pscustomobject]@{
+        ExitCode        = if ($timedOut) { $script:TimeoutExitCode } else { $process.ExitCode }
+        TimedOut        = $timedOut
+        Output          = $lines.ToArray()
+        DurationSeconds = [Math]::Round($clock.Elapsed.TotalSeconds, 1)
+    }
+}
+
+function Get-LabVIEWYear {
+    # 2020 for ...\LabVIEW 2020\LabVIEW.exe, or 0 when unknown.
+    param([string]$LabVIEWPath)
+    if (-not $LabVIEWPath) { return 0 }
+    if (Test-Path -LiteralPath $LabVIEWPath -PathType Leaf) {
+        $major = [Diagnostics.FileVersionInfo]::GetVersionInfo($LabVIEWPath).FileMajorPart
+        if ($major -ge 9 -and $major -lt 100) { return 2000 + $major }
+    }
+    if ($LabVIEWPath -match 'LabVIEW (\d{4})') { return [int]$Matches[1] }
+    0
+}
+
+function Test-UseHeadless {
+    # NI added headless mode in LabVIEW 2026 Q1.
+    param([ValidateSet('auto', 'always', 'never')][string]$Mode, [int]$Year)
+    switch ($Mode) {
+        'always' { $true }
+        'never' { $false }
+        default { $Year -eq 0 -or $Year -ge 2026 }
+    }
+}
+
+function Find-LabVIEWCLI {
+    if ($env:LVCI_LABVIEWCLI) { return $env:LVCI_LABVIEWCLI }
+    $command = Get-Command LabVIEWCLI -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($command) { return $command.Path }
+    foreach ($root in ${env:ProgramFiles(x86)}, $env:ProgramFiles) {
+        if (-not $root) { continue }
+        $path = Join-Path $root 'National Instruments\Shared\LabVIEW CLI\LabVIEWCLI.exe'
+        if (Test-Path -LiteralPath $path) { return $path }
+    }
+    throw 'LabVIEWCLI was not found. Install NI LabVIEW Command Line Interface, or set LVCI_LABVIEWCLI to its path.'
+}
+
+function Get-LabVIEWProcess {
+    # Only the LabVIEW this job uses; another version may be running beside it.
+    param([string]$LabVIEWPath)
+    Get-Process -Name LabVIEW -ErrorAction SilentlyContinue |
+        Where-Object { -not $LabVIEWPath -or $_.Path -eq $LabVIEWPath }
+}
+
+function Stop-LabVIEW {
+    # Outside CI, only stops what started after $Since, so a developer's open LabVIEW is left alone.
+    param([string]$LabVIEWPath, [switch]$IncludeVIPM, [datetime]$Since)
+    $processes = @(Get-LabVIEWProcess $LabVIEWPath)
+    if ($IncludeVIPM) {
+        $processes += @(Get-Process -Name 'VI Package Manager', 'VIPM Service', 'vipm' -ErrorAction SilentlyContinue)
+    }
+    foreach ($process in $processes) {
+        try {
+            if ($env:GITHUB_ACTIONS -ne 'true' -and $process.StartTime -lt $Since) {
+                Write-Host "Left $($process.ProcessName) ($($process.Id)) running: it was open before lvci started."
+                continue
+            }
+            # The title often names the dialog that LabVIEW was waiting on.
+            Write-Host "Stopping $($process.ProcessName) ($($process.Id)), window title: '$($process.MainWindowTitle)'"
+            $process | Stop-Process -Force
+        } catch {
+            Write-Host "Could not stop $($process.ProcessName) ($($process.Id)): $_"
+        }
+    }
+}
+
+function Get-ReportedPath {
+    # The files that LabVIEWCLI says it wrote, with the given extension.
+    param([string[]]$Output, [Parameter(Mandatory)][string]$Extension)
+    $start = 0
+    for ($i = 0; $i -lt $Output.Count; $i++) {
+        if ($Output[$i] -like 'Operation output:*') { $start = $i }
+    }
+    $root = if ($script:OnWindows) { '(?:[A-Za-z]:\\|\\\\)' } else { '/' }
+    $pattern = $root + '[^"<>|*?]*\.' + [regex]::Escape($Extension.TrimStart('.')) + '(?![\w.])'
+    for ($i = $start; $i -lt $Output.Count; $i++) {
+        foreach ($part in $Output[$i] -split '\s{2,}') {
+            if ($part -match $pattern) { $Matches[0] }
+        }
+    }
+}
+
+function Get-JUnitSummary {
+    param([Parameter(Mandatory)][string]$Path)
+    $xml = New-Object Xml.XmlDocument
+    $xml.Load($Path)
+    [pscustomobject]@{
+        total   = $xml.SelectNodes('//testcase').Count
+        failed  = $xml.SelectNodes('//testcase[failure or error]').Count
+        skipped = $xml.SelectNodes('//testcase[skipped]').Count
+    }
+}
+
+function Write-GitHubOutput {
+    param([string]$Name, [string]$Value)
+    if (-not $env:GITHUB_OUTPUT) { return }
+    # Out-File would add a byte order mark in Windows PowerShell.
+    [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "$Name=$Value`n", (New-Object Text.UTF8Encoding $false))
+}
+
+function Write-CIMessage {
+    param([ValidateSet('error', 'warning')][string]$Level, [string]$Message)
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        $escaped = $Message.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+        Write-Host "::$Level title=lvci::$escaped"
+    } else {
+        Write-Host "${Level}: $Message"
+    }
+}
+
+function Invoke-LabVIEWOperation {
+    # Runs one LabVIEWCLI operation and returns the result that lvci saves as JSON.
+    param(
+        [Parameter(Mandatory)][string]$Operation,
+        [string[]]$Arguments = @(),
+        [Parameter(Mandatory)][double]$TimeoutMinutes,
+        [string]$LabVIEWPath,
+        [string]$PortNumber,
+        [string]$Headless = 'auto',
+        [string]$Verbosity = 'Default',
+        [Parameter(Mandatory)][string]$LogDirectory,
+        [switch]$UsesVIPM
+    )
+    $year = Get-LabVIEWYear $LabVIEWPath
+    New-Item -ItemType Directory -Force -Path $LogDirectory | Out-Null
+    $started = Get-Date
+    $name = '{0}-{1:yyyyMMdd-HHmmss-fff}' -f $Operation, $started
+    $logPath = Join-Path $LogDirectory "$name.log"
+
+    $all = @('-OperationName', $Operation) + $Arguments
+    if ($LabVIEWPath) { $all += @('-LabVIEWPath', $LabVIEWPath) }
+    if ($PortNumber) { $all += @('-PortNumber', $PortNumber) }
+    $all += @('-LogFilePath', $logPath, '-LogToConsole', 'true', '-Verbosity', $Verbosity)
+    if (Test-UseHeadless $Headless $year) { $all += '-Headless' }
+
+    $result = [ordered]@{
+        schema          = 1
+        operation       = $Operation
+        success         = $false
+        exitCode        = 1
+        timedOut        = $false
+        startedAt       = $started.ToUniversalTime().ToString('o')
+        durationSeconds = 0
+        labviewYear     = $year
+        artifactPath    = ''
+        tests           = $null
+        logPath         = $logPath
+        resultPath      = Join-Path $LogDirectory "$name.json"
+        error           = ''
+        output          = @()
+    }
+
+    try {
+        $cli = Find-LabVIEWCLI
+        Write-Host "Running: LabVIEWCLI $(ConvertTo-CommandLine $all)"
+        Write-Host "Time limit: $TimeoutMinutes min"
+        $run = Invoke-ProcessWithTimeout -FilePath $cli -Arguments $all -TimeoutSeconds ($TimeoutMinutes * 60)
+        $result.exitCode = $run.ExitCode
+        $result.timedOut = $run.TimedOut
+        $result.durationSeconds = $run.DurationSeconds
+        $result.output = $run.Output
+        if ($run.TimedOut) {
+            $result.error = "$Operation did not finish within $TimeoutMinutes min, so LabVIEW was closed."
+            Stop-LabVIEW -LabVIEWPath $LabVIEWPath -IncludeVIPM:$UsesVIPM -Since $started
+        } elseif ($run.ExitCode -ne 0) {
+            $result.error = "$Operation failed with exit code $($run.ExitCode)."
+        } else {
+            $result.success = $true
+        }
+    } catch {
+        $result.error = "$_"
+    }
+    $result
+}
+
+function Set-ResultError {
+    # For an operation that reported success without doing its job.
+    param($Result, [string]$Message)
+    $Result.success = $false
+    $Result.error = $Message
+    if ($Result.exitCode -eq 0) { $Result.exitCode = 1 }
+}
+
+function Add-Artifact {
+    # Finds the built file. Without -Required, a build that reports no such file still succeeds.
+    param($Result, [string]$Extension, [switch]$Required)
+    if (-not $Result.success) { return }
+    $path = @(Get-ReportedPath $Result.output $Extension) | Select-Object -Last 1
+    if (-not $path) {
+        $message = "$($Result.operation) succeeded but did not report a .$($Extension.TrimStart('.')) file."
+        if ($Required) { Set-ResultError $Result $message } else { Write-Host $message }
+    } elseif (-not (Test-Path -LiteralPath $path)) {
+        Set-ResultError $Result "$($Result.operation) reported $path, but that file does not exist."
+    } else {
+        $Result.artifactPath = $path
+    }
+}
+
+function Add-TestReport {
+    # Failed tests do not fail the operation: the test reporter decides that.
+    param($Result, [string]$ReportPath)
+    if (-not $Result.success) { return }
+    if (-not (Test-Path -LiteralPath $ReportPath)) {
+        Set-ResultError $Result "$($Result.operation) succeeded but wrote no report to $ReportPath."
+        return
+    }
+    try {
+        $Result.tests = Get-JUnitSummary $ReportPath
+    } catch {
+        Set-ResultError $Result "The test report $ReportPath could not be read: $($_.Exception.Message)"
+    }
+}
+
+function Complete-Result {
+    # Saves the JSON file, sets the step outputs and prints the outcome.
+    param($Result)
+    $json = $Result | ConvertTo-Json -Depth 4
+    [IO.File]::WriteAllText($Result.resultPath, $json, (New-Object Text.UTF8Encoding $false))
+    Write-GitHubOutput 'result-path' $Result.resultPath
+    Write-GitHubOutput 'artifact-path' $Result.artifactPath
+
+    if ($Result.tests) {
+        Write-Host "Tests: $($Result.tests.total) run, $($Result.tests.failed) failed, $($Result.tests.skipped) skipped"
+        if ($Result.tests.total -eq 0) { Write-CIMessage warning 'The test report contains no tests.' }
+    }
+    if ($Result.artifactPath) { Write-Host "Built: $($Result.artifactPath)" }
+    Write-Host "Result: $($Result.resultPath)"
+    if ($Result.success) {
+        Write-Host "$($Result.operation) finished in $($Result.durationSeconds) s"
+        return
+    }
+    if (Test-Path -LiteralPath $Result.logPath) {
+        Write-Host "Last lines of $($Result.logPath):"
+        Get-Content -LiteralPath $Result.logPath -Tail 40 | ForEach-Object { Write-Host "  $_" }
+    }
+    Write-CIMessage error $Result.error
+}
+
+Export-ModuleMember -Function *
