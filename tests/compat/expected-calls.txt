@@ -1,0 +1,26 @@
+# The LabVIEW tool calls made by .github/workflows/compatibility.yml, one per line.
+# When a change is intended, copy the new lines from the log of the "Check the results" step.
+LabVIEWCLI -OperationName LUnit -ProjectPath <workspace>\tests -TestRunners 1 -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -ReportPath <workspace>\logs\LabVIEWCLI_LUnit.xml -LogToConsole true -ClearIndex TRUE -Verbosity Minimal -Headless
+LabVIEWCLI -OperationName LUnit -ProjectPath <workspace>\tests -TestRunners 1 -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -ReportPath <workspace>\logs-failing\LabVIEWCLI_LUnit.xml -LogToConsole true -ClearIndex TRUE -Verbosity Minimal -Headless
+LabVIEWCLI -OperationName LUnit -ProjectPath "<workspace>\source\My Project.lvproj" -TestRunners 1 -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -ReportPath <workspace>\logs-allowed\LabVIEWCLI_LUnit.xml -LogToConsole true -ClearIndex TRUE -Verbosity Minimal -Headless
+LabVIEWCLI -OperationName LUnit -ProjectPath <workspace>\tests -TestRunners 1 -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -ReportPath <workspace>\logs-crash\LabVIEWCLI_LUnit.xml -LogToConsole true -ClearIndex TRUE -Verbosity Minimal -Headless
+g-cli --timeout 300000 lunit -- --report logs\GCLI_LUnit.xml source\project.lvproj "--timeout 300000"
+LabVIEWCLI -OperationName RunVIAnalyzer -ConfigPath <workspace>\source -ReportPath <workspace>\logs-analyzer\VIAnalyzer.txt -ReportSaveType ASCII -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Verbosity Minimal -Headless
+LabVIEWCLI -OperationName ExecuteVersionedBuildSpec -ProjectPath "<workspace>\source\My Project.lvproj" -TargetName "My Computer" -BuildSpecName Package -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Version 1.2.3 -Headless
+LabVIEWCLI -OperationName ExecuteBuildSpec -ProjectPath "<workspace>\source\My Project.lvproj" -TargetName "My Computer" -BuildSpecName Package -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Headless
+g-cli --timeout 300000 lvbuildspec -- --project "source\My Project.lvproj" --target "My Computer" --buildspec Package --no-clean --version 1.2.3
+LabVIEWCLI -OperationName BuildVIP -VIPBPath "<workspace>\source\My Package.vipb" -LabVIEWVersion 20.0 -Version 1.2.3 -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Verbosity Minimal -Headless
+g-cli --timeout 300000 vipb -- --buildspec source\Package.vipb --version 1.2.3
+LabVIEWCLI -OperationName SetNIPKGVersion -PBSPath <workspace>\source\Solution.pbs -version -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Headless
+nipbcli -o <workspace>\source\Solution.pbs -b packages
+nipkg feed-add-pkg --create <temp>\feed <temp>\feed\fake-package.nipkg
+nipkg list-fields <temp>\feed\fake-package.nipkg
+nipkg feed-list
+nipkg feed-add --system --name=astemes-github-actions <temp>\feed
+nipkg update
+LabVIEWCLI -OperationName ClearCompileCache -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Verbosity Minimal -Headless
+LabVIEWCLI -OperationName ClearMutationHistory -Folder <workspace>\source -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Verbosity Minimal -Headless
+LabVIEWCLI -OperationName LinkToPPL -ProjectPath <workspace>\source\project.lvproj -ppl C:\ppl -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Verbosity Minimal -Headless
+LabVIEWCLI -OperationName MassCompile -DirectoryToCompile <workspace>\source -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Verbosity Minimal -Headless
+LabVIEWCLI -OperationName setTSSeqVersion -Path <workspace>\source -Version 1.2.3 -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true
+LabVIEWCLI -OperationName CloseLabVIEW -LabVIEWPath "<programs>\National Instruments\LabVIEW 2020\LabVIEW.exe" -PortNumber 3363 -LogToConsole true -Verbosity Minimal -Headless

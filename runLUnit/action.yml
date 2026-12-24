@@ -35,6 +35,8 @@ runs:
       - run: if not exist "%GITHUB_WORKSPACE%\${{ inputs.log-dir-path }}" mkdir "%GITHUB_WORKSPACE%\${{ inputs.log-dir-path }}"
         shell: cmd
       - run: |
+          # A report left by an earlier run must not be taken for the result of this one.
+          Remove-Item -LiteralPath "${{ inputs.working-directory }}\${{ inputs.log-dir-path }}\LabVIEWCLI_LUnit.xml" -ErrorAction SilentlyContinue
           LabVIEWCLI `
             -OperationName LUnit `
             -ProjectPath "${{ github.workspace }}\${{ inputs.path || inputs.project-path }}" `
@@ -47,6 +49,19 @@ runs:
             -Verbosity Minimal `
             -Headless
         shell: powershell
+      # Shows the result on the releases made from this commit. Only warns if that is not possible.
+      - name: Record unit test result
+        continue-on-error: true
+        if: ${{ !cancelled() }}
+        run: |
+          & "${{ github.action_path }}\..\unitTestResult\UnitTestResult.ps1" -Record `
+            -ReportPath $env:REPORT_PATH -Project $env:PROJECT -FailOnError $env:FAIL_ON_ERROR
+        shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPORT_PATH: ${{ inputs.working-directory }}\${{ inputs.log-dir-path }}\LabVIEWCLI_LUnit.xml
+          PROJECT: ${{ inputs.path || inputs.project-path }}
+          FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
       - name: Publish Test Report
         uses: astemes/test-reporter@v2
         with:
