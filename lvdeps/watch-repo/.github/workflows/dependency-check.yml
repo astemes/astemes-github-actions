@@ -19,6 +19,15 @@ jobs:
         run: |
           echo "::error::Make this repository private first."
           exit 1
+      - name: Check the setup
+        env:
+          CLIENT_ID: ${{ secrets.LVDEPS_CLIENT_ID }}
+          PRIVATE_KEY: ${{ secrets.LVDEPS_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ -z "$PRIVATE_KEY" ]; then
+            echo "::error::The secrets LVDEPS_CLIENT_ID and LVDEPS_APP_PRIVATE_KEY are missing. See README.md."
+            exit 1
+          fi
       - uses: actions/checkout@v6
       - uses: actions/checkout@v6
         with:
@@ -28,7 +37,7 @@ jobs:
         id: app
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.LVDEPS_APP_ID }}
+          client-id: ${{ secrets.LVDEPS_CLIENT_ID }}
           private-key: ${{ secrets.LVDEPS_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
       - name: List the packages in the public sources

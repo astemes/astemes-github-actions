@@ -30,10 +30,7 @@ Python, .NET and GitHub Actions dependencies are left to Dependabot.
 One private repository checks all others, which need no change:
 
 1. Create the private repository `astemes-dependency-watch` and copy the contents of [`watch-repo`](watch-repo) into it.
-2. Create a GitHub App in the organization with the repository permissions **Contents: read** and **Issues: read and write**, and install it on all repositories. Use an App of its own, because its key can read all code.
-3. Save the App's id and private key as the repository secrets `LVDEPS_APP_ID` and `LVDEPS_APP_PRIVATE_KEY`.
-4. Run the workflow once and read the report in the run's summary.
-5. Set the repository variable `LVDEPS_OPEN_ISSUES` to `true`.
+2. Follow the setup steps in its [README](watch-repo/README.md): create a GitHub App, save its key as a secret, read the first report, and then turn on issues. Use an App of its own, because its key can read all code.
 
 From then on a vulnerable package opens one issue in the repository that uses it. The issue is updated in place and closes when the problem is gone.
 The private repository gets an overview issue that also covers LabVIEW and NI software, conflicts and newer versions.
