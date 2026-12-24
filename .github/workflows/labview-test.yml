@@ -1,0 +1,37 @@
+# Runs the LUnit tests of a repository. See "New repositories" in README.md.
+name: LabVIEW tests
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: 'Label of the runner with LabVIEW'
+        type: string
+        required: true
+      tests:
+        description: 'Folder or project with the LUnit tests'
+        type: string
+        default: 'tests'
+      timeout-minutes:
+        description: 'Limit for the whole job'
+        type: number
+        default: 90
+permissions:
+  contents: read
+  checks: write     # the test report
+  statuses: write   # the result shown on the release
+jobs:
+  test:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    # A newer push replaces a test run that is still waiting or running.
+    concurrency:
+      group: labview-test-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: astemes/astemes-github-actions/runLUnit@v1
+        with:
+          path: ${{ inputs.tests }}
