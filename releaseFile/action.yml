@@ -17,9 +17,19 @@ runs:
         "normalized-path=$normalizedPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       shell: powershell
     - name: Release file
+      id: release
       uses: astemes/action-gh-release@v1
       if: github.ref_type == 'tag'
       with:
         tag_name: ${{ github.ref_name }}
         files: ${{ steps.normalize-path.outputs.normalized-path }}
         prerelease: true
+    # Information only: the release is already published, and a problem here is just a warning.
+    - name: Show unit test result on the release
+      if: github.ref_type == 'tag'
+      run: |
+        & "${{ github.action_path }}\..\unitTestResult\UnitTestResult.ps1" -ReleaseId $env:RELEASE_ID
+      shell: powershell
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        RELEASE_ID: ${{ steps.release.outputs.id }}

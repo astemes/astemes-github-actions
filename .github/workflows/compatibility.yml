@@ -161,6 +161,15 @@ jobs:
               "deploy-nipkg": ${{ toJSON(steps.deploy-nipkg.outputs.package-version) }}
             }
 
+  unit-test-result:
+    name: Unit test result on releases
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: python tests/unitTestResult/test_unit_test_result.py
+        shell: powershell
+
   docs:
     name: Documentation build
     runs-on: windows-latest
