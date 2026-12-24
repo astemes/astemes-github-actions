@@ -1,0 +1,404 @@
+{
+  "analyzeSequences": {
+    "inputs": {
+      "path": {
+        "required": true,
+        "default": null
+      },
+      "log-dir-path": {
+        "required": false,
+        "default": "logs"
+      },
+      "fail-on-error": {
+        "required": false,
+        "default": "true"
+      },
+      "working-directory": {
+        "required": false,
+        "default": "${{ github.workspace }}"
+      }
+    },
+    "outputs": []
+  },
+  "buildDocs": {
+    "inputs": {
+      "project-title": {
+        "required": true,
+        "default": null
+      },
+      "author": {
+        "required": true,
+        "default": null
+      },
+      "initial-release": {
+        "required": true,
+        "default": null
+      },
+      "docs-directory": {
+        "required": false,
+        "default": "docs"
+      }
+    },
+    "outputs": []
+  },
+  "buildLVBuildSpec": {
+    "inputs": {
+      "project-path": {
+        "required": true,
+        "default": null
+      },
+      "build-spec": {
+        "required": true,
+        "default": null
+      },
+      "target": {
+        "required": false,
+        "default": "My Computer"
+      },
+      "version": {
+        "required": false,
+        "default": null
+      },
+      "build-type": {
+        "required": false,
+        "default": "nipkg"
+      }
+    },
+    "outputs": [
+      "artifact-path"
+    ]
+  },
+  "buildLVBuildSpecGCLI": {
+    "inputs": {
+      "project-path": {
+        "required": true,
+        "default": null
+      },
+      "build-spec": {
+        "required": true,
+        "default": null
+      },
+      "target": {
+        "required": false,
+        "default": "My Computer"
+      },
+      "version": {
+        "required": false,
+        "default": null
+      },
+      "build-type": {
+        "required": false,
+        "default": "nipkg"
+      }
+    },
+    "outputs": [
+      "artifact-path"
+    ]
+  },
+  "buildLVBuildSpecNonVersioned": {
+    "inputs": {
+      "project-path": {
+        "required": true,
+        "default": null
+      },
+      "build-spec": {
+        "required": true,
+        "default": null
+      },
+      "target": {
+        "required": false,
+        "default": "My Computer"
+      },
+      "version": {
+        "required": false,
+        "default": null
+      },
+      "build-type": {
+        "required": false,
+        "default": "nipkg"
+      }
+    },
+    "outputs": [
+      "artifact-path"
+    ]
+  },
+  "buildNIPackageBuildSpec": {
+    "inputs": {
+      "pkg-builder-solution-path": {
+        "required": true,
+        "default": null
+      }
+    },
+    "outputs": [
+      "nipkg-path"
+    ]
+  },
+  "buildVIPackage": {
+    "inputs": {
+      "vipb-path": {
+        "required": true,
+        "default": null
+      },
+      "lv-version": {
+        "required": true,
+        "default": null
+      },
+      "pkg-version": {
+        "required": false,
+        "default": null
+      }
+    },
+    "outputs": [
+      "artifact-path"
+    ]
+  },
+  "buildVIPackageGCLI": {
+    "inputs": {
+      "vipb-path": {
+        "required": true,
+        "default": null
+      },
+      "pkg-version": {
+        "required": false,
+        "default": null
+      }
+    },
+    "outputs": [
+      "artifact-path"
+    ]
+  },
+  "clearCompileCache": {
+    "inputs": {},
+    "outputs": []
+  },
+  "clearMutationHistory": {
+    "inputs": {
+      "directory": {
+        "required": true,
+        "default": null
+      }
+    },
+    "outputs": []
+  },
+  "closeLabVIEW": {
+    "inputs": {},
+    "outputs": []
+  },
+  "deployNIPackage": {
+    "inputs": {
+      "package-path": {
+        "required": true,
+        "default": null
+      },
+      "feed-path": {
+        "required": false,
+        "default": "C:\\NIFeeds\\${{ github.event.repository.name }}"
+      },
+      "feed-name": {
+        "required": false,
+        "default": "${{ github.event.repository.name }}"
+      },
+      "register-feed": {
+        "required": false,
+        "default": "true"
+      },
+      "install": {
+        "required": false,
+        "default": "false"
+      }
+    },
+    "outputs": [
+      "feed-path",
+      "package-name",
+      "package-version"
+    ]
+  },
+  "getVersion": {
+    "inputs": {},
+    "outputs": [
+      "version"
+    ]
+  },
+  "linkToPPL": {
+    "inputs": {
+      "project-path": {
+        "required": true,
+        "default": null
+      },
+      "ppl-path": {
+        "required": true,
+        "default": null
+      }
+    },
+    "outputs": []
+  },
+  "massCompile": {
+    "inputs": {
+      "path": {
+        "required": true,
+        "default": null
+      },
+      "fail_workflow": {
+        "required": false,
+        "default": "true"
+      }
+    },
+    "outputs": []
+  },
+  "releaseFile": {
+    "inputs": {
+      "file-path": {
+        "required": true,
+        "default": null
+      }
+    },
+    "outputs": []
+  },
+  "relinkToPPL": {
+    "inputs": {
+      "path": {
+        "required": true,
+        "default": null
+      },
+      "library-dir": {
+        "required": true,
+        "default": null
+      },
+      "ppl": {
+        "required": true,
+        "default": null
+      },
+      "log-dir-path": {
+        "required": false,
+        "default": "logs"
+      },
+      "fail-on-error": {
+        "required": false,
+        "default": "true"
+      },
+      "working-directory": {
+        "required": false,
+        "default": "${{ github.workspace }}"
+      }
+    },
+    "outputs": []
+  },
+  "runLUnit": {
+    "inputs": {
+      "project-path": {
+        "required": false,
+        "default": ""
+      },
+      "path": {
+        "required": false,
+        "default": ""
+      },
+      "log-dir-path": {
+        "required": false,
+        "default": "logs"
+      },
+      "fail-on-error": {
+        "required": false,
+        "default": "true"
+      },
+      "working-directory": {
+        "required": false,
+        "default": "${{ github.workspace }}"
+      }
+    },
+    "outputs": []
+  },
+  "runLUnitGCLI": {
+    "inputs": {
+      "project-path": {
+        "required": true,
+        "default": null
+      },
+      "log-dir-path": {
+        "required": false,
+        "default": "logs"
+      }
+    },
+    "outputs": []
+  },
+  "runVIAnalyzer": {
+    "inputs": {
+      "path": {
+        "required": true,
+        "default": null
+      },
+      "config-password": {
+        "required": false,
+        "default": ""
+      },
+      "log-dir-path": {
+        "required": false,
+        "default": "logs"
+      },
+      "fail-on-error": {
+        "required": false,
+        "default": "true"
+      },
+      "working-directory": {
+        "required": false,
+        "default": "${{ github.workspace }}"
+      }
+    },
+    "outputs": []
+  },
+  "setTSSeqVersion": {
+    "inputs": {
+      "path": {
+        "required": true,
+        "default": null
+      },
+      "version": {
+        "required": false,
+        "default": null
+      }
+    },
+    "outputs": []
+  },
+  "updatePrototypes": {
+    "inputs": {
+      "path": {
+        "required": true,
+        "default": null
+      },
+      "log-dir-path": {
+        "required": false,
+        "default": "logs"
+      },
+      "fail-on-error": {
+        "required": false,
+        "default": "true"
+      },
+      "working-directory": {
+        "required": false,
+        "default": "${{ github.workspace }}"
+      }
+    },
+    "outputs": []
+  },
+  "verifyLoad": {
+    "inputs": {
+      "path": {
+        "required": true,
+        "default": null
+      },
+      "log-dir-path": {
+        "required": false,
+        "default": "logs"
+      },
+      "fail-on-error": {
+        "required": false,
+        "default": "true"
+      },
+      "working-directory": {
+        "required": false,
+        "default": "${{ github.workspace }}"
+      }
+    },
+    "outputs": []
+  }
+}
