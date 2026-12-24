@@ -18,8 +18,8 @@ Run `Get-Help .\lvci\lvci.ps1 -Full` for all options.
 
 | Command | Default limit |
 |---|---|
-| `test`, `build`, `run` | 60 min |
-| `vip` | 30 min |
+| `build`, `run` | 120 min |
+| `test`, `vip` | 60 min |
 | `close` | 2 min |
 
 Change it with `-TimeoutMinutes`, or for a whole machine with the environment variable `LVCI_TIMEOUT_MINUTES`.
@@ -33,6 +33,9 @@ In CI it stops the LabVIEW at `LabVIEWPath` whoever started it. Outside CI it le
 - `test` writes no readable report. Failed tests alone do not make it fail, because the test reporter handles those.
 - `vip` reports no package, or `build -RequireArtifact` reports no file of the type `-ArtifactType`.
 - A built file is reported but does not exist.
+
+`-SuccessExitCodes 0, 3` accepts other exit codes from LabVIEWCLI with `run`, and still passes them on.
+`-WarnOnly` turns any failure into a warning.
 
 ## Result file
 

@@ -39,6 +39,11 @@ param(
     # run, or build to choose between ExecuteBuildSpec and ExecuteVersionedBuildSpec
     [string]$Operation,
     [string[]]$OperationArguments = @(),
+    # Exit codes of LabVIEWCLI that count as success. lvci still exits with the same code.
+    [int[]]$SuccessExitCodes = @(0),
+
+    # All commands: report a failure as a warning and exit with 0.
+    [switch]$WarnOnly,
 
     # All commands. 0 means the default of the command.
     [double]$TimeoutMinutes = 0,
@@ -64,7 +69,7 @@ if ($TimeoutMinutes -le 0) {
     $TimeoutMinutes = if ($env:LVCI_TIMEOUT_MINUTES) {
         [double]::Parse($env:LVCI_TIMEOUT_MINUTES, [Globalization.CultureInfo]::InvariantCulture)
     } else {
-        @{ test = 60; build = 60; vip = 30; run = 60; close = 2 }[$Command]
+        @{ test = 60; build = 120; vip = 60; run = 120; close = 2 }[$Command]
     }
 }
 if (-not $LogDirectory) {
@@ -123,7 +128,7 @@ switch ($Command) {
     }
     'run' {
         Assert-Option Operation $Operation
-        $result = Invoke-LabVIEWOperation @common -Operation $Operation -Arguments $OperationArguments
+        $result = Invoke-LabVIEWOperation @common -Operation $Operation -Arguments $OperationArguments -SuccessExitCodes $SuccessExitCodes
     }
     'close' {
         # LabVIEWCLI would start LabVIEW just to close it.
@@ -141,5 +146,6 @@ switch ($Command) {
     }
 }
 
-Complete-Result $result
+Complete-Result $result -WarnOnly:$WarnOnly
+if ($WarnOnly) { exit 0 }
 exit $result.exitCode

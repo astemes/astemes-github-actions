@@ -7,6 +7,8 @@ $script:TimeoutExitCode = 124
 function Resolve-WorkspacePath {
     # Relative paths are relative to the workspace, or to the current directory outside GitHub Actions.
     param([Parameter(Mandatory)][string]$Path)
+    # The actions always put the workspace in front, so '\source' meant a folder in it.
+    if ($script:OnWindows -and $Path -match '^[\\/](?![\\/])') { $Path = $Path.Substring(1) }
     if (-not [IO.Path]::IsPathRooted($Path)) {
         $root = if ($env:GITHUB_WORKSPACE) { $env:GITHUB_WORKSPACE } else { (Get-Location).ProviderPath }
         $Path = Join-Path $root $Path
@@ -227,6 +229,7 @@ function Invoke-LabVIEWOperation {
         [string]$Headless = 'auto',
         [string]$Verbosity = 'Default',
         [Parameter(Mandatory)][string]$LogDirectory,
+        [int[]]$SuccessExitCodes = @(0),
         [switch]$UsesVIPM
     )
     $year = Get-LabVIEWYear $LabVIEWPath
@@ -260,7 +263,11 @@ function Invoke-LabVIEWOperation {
 
     try {
         $cli = Find-LabVIEWCLI
-        Write-Host "Running: LabVIEWCLI $(ConvertTo-CommandLine $all)"
+        $shown = $all.Clone()
+        for ($i = 1; $i -lt $shown.Count; $i++) {
+            if ($shown[$i - 1] -like '-*Password') { $shown[$i] = '***' }
+        }
+        Write-Host "Running: LabVIEWCLI $(ConvertTo-CommandLine $shown)"
         Write-Host "Time limit: $TimeoutMinutes min"
         $run = Invoke-ProcessWithTimeout -FilePath $cli -Arguments $all -TimeoutSeconds ($TimeoutMinutes * 60)
         $result.exitCode = $run.ExitCode
@@ -270,7 +277,7 @@ function Invoke-LabVIEWOperation {
         if ($run.TimedOut) {
             $result.error = "$Operation did not finish within $TimeoutMinutes min, so LabVIEW was closed."
             Stop-LabVIEW -LabVIEWPath $LabVIEWPath -IncludeVIPM:$UsesVIPM -Since $started
-        } elseif ($run.ExitCode -ne 0) {
+        } elseif ($SuccessExitCodes -notcontains $run.ExitCode) {
             $result.error = "$Operation failed with exit code $($run.ExitCode)."
         } else {
             $result.success = $true
@@ -321,7 +328,7 @@ function Add-TestReport {
 
 function Complete-Result {
     # Saves the JSON file, sets the step outputs and prints the outcome.
-    param($Result)
+    param($Result, [switch]$WarnOnly)
     $json = $Result | ConvertTo-Json -Depth 4
     [IO.File]::WriteAllText($Result.resultPath, $json, (New-Object Text.UTF8Encoding $false))
     Write-GitHubOutput 'result-path' $Result.resultPath
@@ -341,7 +348,7 @@ function Complete-Result {
         Write-Host "Last lines of $($Result.logPath):"
         Get-Content -LiteralPath $Result.logPath -Tail 40 | ForEach-Object { Write-Host "  $_" }
     }
-    Write-CIMessage error $Result.error
+    Write-CIMessage $(if ($WarnOnly) { 'warning' } else { 'error' }) $Result.error
 }
 
 Export-ModuleMember -Function *
