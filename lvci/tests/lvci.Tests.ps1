@@ -211,6 +211,7 @@ Describe 'lvci' {
         }
         It 'reads the version from the path' {
             Get-LabVIEWYear $env:LabVIEWPath | Should -Be 2020
+            Get-LabVIEWYear '/usr/local/natinst/LabVIEW-2026-64/labview' | Should -Be 2026
         }
         It 'is left out for LabVIEW 2020' {
             (Invoke-Lvci run -Operation MassCompile).Sent | Should -Not -Contain '-Headless'
