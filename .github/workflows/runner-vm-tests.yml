@@ -36,3 +36,18 @@ jobs:
       - name: Build, reset and rebuild a machine
         shell: powershell
         run: .\runner-vm\tests\hyper-v.ps1 -Iso D:\windows.iso
+  guest-temp:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Install-Module powershell-yaml -RequiredVersion 0.4.12 -Scope CurrentUser -Force
+          Import-Module .\runner-vm\CiVm.psm1 -Force; Set-CiRoot D:\t; mkdir D:\t\downloads, D:\r, C:\ci\payload | Out-Null
+          Copy-Item runner-vm\guest C:\ci\guest -Recurse; Copy-Item runner-vm\template C:\ci\repo -Recurse
+          & (Get-Module CiVm) { Get-CiTool } | % { Copy-Item $_.file "C:\ci\payload\$($_.name)$([IO.Path]::GetExtension($_.file))" }
+          & (Get-Module CiVm) { Read-RunnerConfig C:\ci\repo } | ConvertTo-Json -Depth 5 | Set-Content C:\ci\config.json -Encoding UTF8
+          foreach ($s in 'windows','tools','ni','labview','packages','customer') { "== $s"; try { $r = Invoke-Command -ComputerName localhost -ArgumentList $s { param($s) Set-ExecutionPolicy Bypass -Scope Process -Force; & C:\ci\guest\setup.ps1 -Step $s }; "returned: [$r]" } catch { "FAILED $s : $_" } }
+          foreach ($f in 'verify','inventory','stop-runners','finish') { "== $f"; try { $r = Invoke-Command -ComputerName localhost -ArgumentList $f { param($s) Set-ExecutionPolicy Bypass -Scope Process -Force; & "C:\ci\guest\$s.ps1" }; "returned: [$r]" } catch { "FAILED $f : $_" } }

@@ -22,7 +22,8 @@ function Install-WindowsSetting {
     Set-ItemProperty $update NoAutoUpdate 1 -Type DWord
     Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem LongPathsEnabled 1 -Type DWord
     Set-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System DisableAutomaticRestartSignOn 1 -Type DWord
-    Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force -ErrorAction SilentlyContinue
+    # Set-ExecutionPolicy fails here, because the host already relaxed the policy for this session.
+    Set-ItemProperty HKLM:\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell ExecutionPolicy RemoteSigned
 }
 
 function Install-Tool {
