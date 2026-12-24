@@ -50,7 +50,7 @@ def read_catalog(path):
         if "error" in entry:
             raise SystemExit(f"lvpm could not list the packages: {entry['error']}")
         if "result" in entry:
-            return check.Catalog(entry["result"])
+            return check.Catalog(entry["result"]["entries"], entry["result"].get("failed", []))
     raise SystemExit(f"{path} holds no package list")
 
 
@@ -95,9 +95,11 @@ def command_sbom(args):
 
 def command_check(args):
     known = advisories.load([advisories.BUILT_IN, *args.advisories])
+    catalog = read_catalog(args.catalog)
     result = examine(args.name or os.path.basename(os.path.abspath(args.path)), collect.LocalFiles(args.path),
-                     known, advisories.load_ni(args.ni), read_catalog(args.catalog))
-    write(args.output, report.overview([result], result.ni_groups, [], bool(args.catalog)))
+                     known, advisories.load_ni(args.ni), catalog)
+    failures = [("package source", report.code(source)) for source in (catalog.failed if catalog else [])]
+    write(args.output, report.overview([result], result.ni_groups, failures, bool(catalog)))
     return 2 if result.findings else 0
 
 
@@ -120,7 +122,7 @@ def command_watch(args):
     github = GitHub(os.environ["LVDEPS_TOKEN"], os.environ.get("GITHUB_API_URL", "https://api.github.com"))
     skipped = {name.lower() for name in config.get("skip", [])}
     repositories = [item for item in github.repositories() if item["full_name"].lower() not in skipped]
-    failures = []
+    failures = [("package source", report.code(source)) for source in (catalog.failed if catalog else [])]
 
     def scan(item):
         try:

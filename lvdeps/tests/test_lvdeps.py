@@ -382,6 +382,15 @@ class Watch(unittest.TestCase):
         self.assertIn("o/gone", self.errors.getvalue())
         self.assertEqual(len(self.issues("o/bad")), 1)
 
+    def test_package_list_of_lvpm(self):
+        catalog = self.folder / "catalog.jsonl"
+        entry = {"name": "demo_lib", "version": "3.0", "lv_min": 9.0, "requires": []}
+        catalog.write_text('{"event": "x"}\n' + json.dumps({"result": {"entries": [entry], "failed": [], "sources": []}}))
+        self.assertEqual(self.run_watch("--catalog", str(catalog)), 0)
+        self.assertIn("| `o/bad` | `demo_lib` | `1.0.0.1` | `3.0` |", (self.folder / "report.md").read_text())
+        catalog.write_text(json.dumps({"result": {"entries": [entry], "failed": ["http://x"], "sources": []}}))
+        self.assertEqual(self.run_watch("--catalog", str(catalog)), 1)
+
     def test_an_empty_repository_is_not_a_failure(self):
         self.state["repositories"]["o/new"] = True
         self.state["files"]["o/new"] = {}

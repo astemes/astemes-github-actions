@@ -62,7 +62,8 @@ def check_ni(components, records):
 class Catalog:
     """The newest versions in the package sources, as listed by `lvpm search --all --json`."""
 
-    def __init__(self, entries):
+    def __init__(self, entries, failed=()):
+        self.failed = list(failed)  # package sources that could not be read
         self.entries = defaultdict(list)
         for entry in entries:
             self.entries[entry["name"].lower()].append(entry)

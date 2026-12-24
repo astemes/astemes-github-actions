@@ -33,8 +33,12 @@ jobs:
           owner: ${{ github.repository_owner }}
       - name: List the packages in the public sources
         run: |
-          tools/lvdeps/install-lvpm.sh "$RUNNER_TEMP/lvpm"
-          "$RUNNER_TEMP/lvpm/lvpm" search --all --json > "$RUNNER_TEMP/catalog.jsonl"
+          if tools/lvdeps/install-lvpm.sh "$RUNNER_TEMP/lvpm" \
+              && "$RUNNER_TEMP/lvpm/lvpm" search --all --json > "$RUNNER_TEMP/catalog.jsonl"; then
+            echo "CATALOG=--catalog $RUNNER_TEMP/catalog.jsonl" >> "$GITHUB_ENV"
+          else
+            echo "::warning::The package sources could not be read, so newer versions and conflicts are not checked."
+          fi
       - name: Read NI's CVE records
         run: |
           if ! tools/lvdeps/fetch-ni-cves.sh "$RUNNER_TEMP/ni-cves.json"; then
@@ -51,7 +55,7 @@ jobs:
           status=0
           python3 -m lvdeps watch $OPEN_ISSUES --config lvdeps.toml --advisories advisories \
             --overview-repository "$GITHUB_REPOSITORY" --ni "$RUNNER_TEMP/ni-cves.json" \
-            --catalog "$RUNNER_TEMP/catalog.jsonl" --sbom-folder out/sbom --output out/report.md || status=$?
+            $CATALOG --sbom-folder out/sbom --output out/report.md || status=$?
           if [ -f out/report.md ]; then head -c 1000000 out/report.md >> "$GITHUB_STEP_SUMMARY"; fi
           exit $status
       - uses: actions/upload-artifact@v7
