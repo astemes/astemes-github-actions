@@ -105,7 +105,7 @@ def overview(results, groups, failures, catalog_used):
     """The full report over all repositories, for the private repository only."""
     parts = []
     affected = [result for result in results if result.findings]
-    parts.append(f"Checked {len(results)} repositories. {len(affected)} use a vulnerable package.")
+    parts.append(f"Repositories checked: {len(results)}. With a vulnerable package: {len(affected)}.")
     if failures:
         parts.append("## Could not be checked\n\n" + "\n".join(f"- {code(name)}: {text}" for name, text in failures))
     if affected:

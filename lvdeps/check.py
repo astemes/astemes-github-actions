@@ -101,8 +101,9 @@ def check_resolution(components, catalog):
             unlisted.add(item.name)
             continue
         newest = catalog.newest(item.name, labview)
-        if item.version and newest and versions.key(newest) > versions.key(item.version):
-            updates.add((item.name, ("≥ " if item.constraint == ">=" else "") + item.version, newest))
+        # A minimum is not outdated: installing the package already gives the newest version.
+        if item.constraint == "=" and item.version and newest and versions.key(newest) > versions.key(item.version):
+            updates.add((item.name, item.version, newest))
     for source, present in by_source.items():
         for item in present.values():
             for need in catalog.requires(item.name, item.version):
