@@ -17,21 +17,11 @@ runs:
       uses: astemes/astemes-github-actions/getVersion@main
     - name: Set Package Build Spec version
       run: |
-        $args = @(
-          "-OperationName SetNIPKGVersion"
-          "-PBSPath `"$env:GITHUB_WORKSPACE\${{ inputs.pkg-builder-solution-path }}`""
-          "-version `"${{ steps.get-version.outputs.version }}`""
-          "-LabVIEWPath `"$env:LabVIEWPath`""
-          "-PortNumber `"$env:LabVIEWPort`""
-          "-LogToConsole true"
-          "-Headless"
-        )
-
-        $cmd = "LabVIEWCLI " + ($args -join " ")
-        Write-Host "Running: $cmd"
-        $output = Invoke-Expression $cmd
-        Write-Host "LabVIEWCLI raw output:"
-        Write-Host $output
+        # Outside a version tag, -version is passed without a value.
+        $arguments = @('-PBSPath', "$env:GITHUB_WORKSPACE\${{ inputs.pkg-builder-solution-path }}", '-version')
+        $version = "${{ steps.get-version.outputs.version }}"
+        if ($version) { $arguments += $version }
+        & "${{ github.action_path }}\..\lvci\lvci.ps1" run -Operation SetNIPKGVersion -OperationArguments $arguments
       shell: powershell
     - id: build-ni-package-build-spec
       run: |

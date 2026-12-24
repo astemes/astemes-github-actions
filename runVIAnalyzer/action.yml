@@ -38,27 +38,14 @@ runs:
             Write-Host "Analyzing project directory $analyzePath"
           }
 
-          $cliArgs = @(
-            '-OperationName', 'RunVIAnalyzer',
-            '-ConfigPath', $analyzePath,
-            '-ReportPath', $reportPath,
-            '-ReportSaveType', 'ASCII',
-            '-LabVIEWPath', $env:LabVIEWPath,
-            '-PortNumber', $env:LabVIEWPort,
-            '-LogToConsole', 'true',
-            '-Verbosity', 'Minimal',
-            '-Headless'
-          )
+          $arguments = @('-ConfigPath', $analyzePath, '-ReportPath', $reportPath, '-ReportSaveType', 'ASCII')
           if ("${{ inputs.config-password }}" -ne "") {
-            $cliArgs += @('-ConfigPassword', "${{ inputs.config-password }}")
+            $arguments += @('-ConfigPassword', "${{ inputs.config-password }}")
           }
 
-          LabVIEWCLI @cliArgs
           # Exit code 3 means tests failed, which is reported by the test reporter
-          if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 3) {
-            Write-Error "VI Analyzer failed with exit code $LASTEXITCODE"
-            exit 1
-          }
+          & "${{ github.action_path }}\..\lvci\lvci.ps1" run -Operation RunVIAnalyzer -OperationArguments $arguments -SuccessExitCodes 0, 3 -Verbosity Minimal
+          if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 3) { exit $LASTEXITCODE }
 
           # Convert the ASCII report to JUnit XML, one test suite per VI and one test case per failed test
           $lines = Get-Content -LiteralPath $reportPath
@@ -125,6 +112,7 @@ runs:
           ) -join "`n"
           [IO.File]::WriteAllText($junitPath, $xml, (New-Object Text.UTF8Encoding $false))
           Write-Host "JUnit report written to $junitPath"
+          exit 0
         shell: powershell
       - name: Publish VI Analyzer Report
         uses: astemes/test-reporter@v2
