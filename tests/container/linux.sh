@@ -16,10 +16,6 @@ cp -r "$LV/vi.lib/Astemes/LUnit CLI/LUnitCLI" /usr/local/natinst/nilvcli/Operati
 echo "TIMING unpack LUnit and LUnit CLI $(( $(date +%s)-s )) s"
 cli "lunit sandbox" -OperationName LUnit -ProjectPath /ws/sandbox/source/project.lvproj -TestRunners 1 -ReportPath /ws/out/sandbox.xml -ClearIndex TRUE
 cli "lunit own tests" -OperationName LUnit -ProjectPath /ws/lunit/tests -TestRunners 1 -ReportPath /ws/out/lunit.xml -ClearIndex TRUE
-cli "mass compile" -OperationName MassCompile -DirectoryToCompile /ws/lunit/astemes-string-diff-utils/source
-cli "vi analyzer" -OperationName RunVIAnalyzer -ConfigPath /ws/lunit/astemes-string-diff-utils/source -ReportPath /ws/out/via.html -ReportSaveType HTML
-cli "vi diff" -OperationName CreateComparisonReport -VI1 "/ws/lunit/astemes-string-diff-utils/source/Find Index to Insert at.vi" -VI2 "/ws/lunit/astemes-string-diff-utils/source/Find Common Chars.vi" -ReportType HTMLSingleFile -ReportPath /ws/out/diff.html
+cli "lunit own tests, 4 runners" -OperationName LUnit -ProjectPath /ws/lunit/tests -TestRunners 4 -ReportPath /ws/out/lunit4.xml -ClearIndex TRUE
 cli "build app" -OperationName ExecuteBuildSpec -ProjectPath /ws/sandbox/source/project.lvproj -TargetName "My Computer" -BuildSpecName Application
-cli "build lunit" -OperationName ExecuteBuildSpec -ProjectPath "/ws/lunit/source/LUnit Framework.lvproj" -TargetName "My Computer" -BuildSpecName LUnit
-for f in /ws/out/*.xml; do echo "$f tests=$(grep -c '<testcase' "$f") failures=$(grep -c '<failure' "$f") errors=$(grep -c '<error' "$f")"; head -c 600 "$f"; echo; done
 ls -la /ws/out; exit 0
