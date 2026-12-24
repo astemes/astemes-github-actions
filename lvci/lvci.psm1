@@ -112,14 +112,14 @@ function Invoke-ProcessWithTimeout {
 }
 
 function Get-LabVIEWYear {
-    # 2020 for ...\LabVIEW 2020\LabVIEW.exe, or 0 when unknown.
+    # 2020 for ...\LabVIEW 2020\LabVIEW.exe, 2026 for LabVIEW-2026-64 on Linux, or 0 when unknown.
     param([string]$LabVIEWPath)
     if (-not $LabVIEWPath) { return 0 }
     if (Test-Path -LiteralPath $LabVIEWPath -PathType Leaf) {
         $major = [Diagnostics.FileVersionInfo]::GetVersionInfo($LabVIEWPath).FileMajorPart
         if ($major -ge 9 -and $major -lt 100) { return 2000 + $major }
     }
-    if ($LabVIEWPath -match 'LabVIEW (\d{4})') { return [int]$Matches[1] }
+    if ($LabVIEWPath -match 'LabVIEW[ -](\d{4})') { return [int]$Matches[1] }
     0
 }
 
