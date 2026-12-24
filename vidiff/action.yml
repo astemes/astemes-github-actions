@@ -57,7 +57,7 @@ runs:
       run: |
         python3 "$ACTION_PATH/vidiff.py" --repository "$REPOSITORY_PATH" --base "$BASE" --head "$HEAD" \
           --path "$ONLY_PATH" --image "$IMAGE" --timeout "$TIMEOUT" \
-          --output "$RUNNER_TEMP/vidiff-report/$NAME-changes-$GITHUB_RUN_NUMBER.html" \
+          --output "$RUNNER_TEMP/vidiff-report" \
           --summary "$RUNNER_TEMP/vidiff-summary.md"
       shell: bash
       env:
@@ -68,7 +68,6 @@ runs:
         ONLY_PATH: ${{ inputs.path }}
         IMAGE: ${{ inputs.image }}
         TIMEOUT: ${{ inputs.timeout-seconds }}
-        NAME: ${{ github.event.repository.name }}
     - name: Store the report
       id: upload
       if: ${{ !cancelled() && steps.compare.outputs.report != '' }}
