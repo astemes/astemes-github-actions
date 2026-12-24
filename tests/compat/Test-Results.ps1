@@ -24,8 +24,6 @@ foreach ($name in $expected.Keys) {
   }
 }
 
-if (-not (Test-Path "$env:GITHUB_WORKSPACE\site\index.html")) { $problems += 'buildDocs did not build a site' }
-
 # One line per call, without the paths that differ between machines.
 $calls = @(Get-Content $env:FAKE_CLI_LOG | ForEach-Object {
   $call = $_ | ConvertFrom-Json

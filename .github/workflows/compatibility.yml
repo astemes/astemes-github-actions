@@ -33,11 +33,10 @@ jobs:
         shell: powershell
       - name: Make a small project
         run: |
-          New-Item -ItemType Directory docs/10_Basics, tests, source | Out-Null
-          Set-Content docs/10_Basics/Basics.md '# Basics'
+          New-Item -ItemType Directory tests, source | Out-Null
           Set-Content source/fake-package.nipkg 'not a real package'
           git init --quiet   # the test reporter lists the files tracked by git
-          git add docs source
+          git add source
         shell: powershell
 
       - id: version
@@ -140,11 +139,6 @@ jobs:
         with:
           file-path: "source\\fake-package.nipkg"
       - uses: ./.github/actions/closeLabVIEW
-      - uses: ./.github/actions/buildDocs
-        with:
-          project-title: "Compatibility"
-          author: "Astemes"
-          initial-release: "2025"
 
       - name: Check the results
         run: ./.github/actions/tests/compat/Test-Results.ps1
@@ -166,3 +160,39 @@ jobs:
               "build-nipkg": ${{ toJSON(steps.build-nipkg.outputs.nipkg-path) }},
               "deploy-nipkg": ${{ toJSON(steps.deploy-nipkg.outputs.package-version) }}
             }
+
+  docs:
+    name: Documentation build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: ./.github/actions
+      - name: Install the libraries the PDF export needs
+        run: |
+          C:\msys64\usr\bin\pacman.exe -S --noconfirm --needed mingw-w64-x86_64-pango
+          "WEASYPRINT_DLL_DIRECTORIES=C:\msys64\mingw64\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        shell: powershell
+      - name: Make a small documentation folder
+        run: |
+          New-Item -ItemType Directory docs/10_Basics, docs/Style | Out-Null
+          Set-Content README.md '# Compatibility'
+          Set-Content docs/10_Basics/Basics.md '# Basics'
+          Set-Content docs/Style/style.css ''
+          Copy-Item .github/actions/tests/compat/logo.png docs/Style/logo.png
+        shell: powershell
+      - uses: ./.github/actions/buildDocs
+        with:
+          project-title: "Compatibility"
+          author: "Astemes"
+          initial-release: "2025"
+      # The release workflows call MkDocs directly after buildDocs, from the Python of the machine.
+      - name: Check the site and the PDF
+        run: |
+          python -m mkdocs --version
+          foreach ($file in 'site\index.html', 'site\Compatibility.pdf') {
+            if (-not (Test-Path $file)) { Write-Host "::error::buildDocs did not make $file"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+        shell: powershell
