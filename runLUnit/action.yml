@@ -35,19 +35,11 @@ runs:
       - run: if not exist "%GITHUB_WORKSPACE%\${{ inputs.log-dir-path }}" mkdir "%GITHUB_WORKSPACE%\${{ inputs.log-dir-path }}"
         shell: cmd
       - run: |
-          # A report left by an earlier run must not be taken for the result of this one.
-          Remove-Item -LiteralPath "${{ inputs.working-directory }}\${{ inputs.log-dir-path }}\LabVIEWCLI_LUnit.xml" -ErrorAction SilentlyContinue
-          LabVIEWCLI `
-            -OperationName LUnit `
-            -ProjectPath "${{ github.workspace }}\${{ inputs.path || inputs.project-path }}" `
-            -TestRunners 1 `
-            -LabVIEWPath $env:LabVIEWPath `
-            -PortNumber $env:LabVIEWPort `
+          # lvci removes an old report first, so it is never taken for the result of this run.
+          & "${{ github.action_path }}\..\lvci\lvci.ps1" test `
+            -Path "${{ inputs.path || inputs.project-path }}" `
             -ReportPath "${{ inputs.working-directory }}\${{ inputs.log-dir-path }}\LabVIEWCLI_LUnit.xml" `
-            -LogToConsole true `
-            -ClearIndex TRUE `
-            -Verbosity Minimal `
-            -Headless
+            -Verbosity Minimal
         shell: powershell
       # Shows the result on the releases made from this commit. Only warns if that is not possible.
       - name: Record unit test result

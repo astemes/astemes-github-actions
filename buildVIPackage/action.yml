@@ -14,37 +14,16 @@ inputs:
 outputs:
   artifact-path:
     description: 'Path to built VIP file'
-    value: ${{ steps.build-vip.outputs.vip-path }}
+    value: ${{ steps.build-vip.outputs.artifact-path }}
 runs:
   using: "composite"
   steps:
     - id: build-vip
       run: |
-        $output = LabVIEWCLI `
-          -OperationName BuildVIP `
-          -VIPBPath "$env:GITHUB_WORKSPACE\${{ inputs.vipb-path }}" `
-          -LabVIEWVersion ${{ inputs.lv-version }} `
+        # Sets the output artifact-path, and fails when no package was built.
+        & "${{ github.action_path }}\..\lvci\lvci.ps1" vip `
+          -Path "${{ inputs.vipb-path }}" `
+          -LabVIEWVersion "${{ inputs.lv-version }}" `
           -Version "${{ inputs.pkg-version }}" `
-          -LabVIEWPath "$env:LabVIEWPath" `
-          -PortNumber "$env:LabVIEWPort" `
-          -LogToConsole true `
-          -Verbosity Minimal 2>&1 `
-          -Headless
-        Write-Host "LabVIEWCLI raw output:"
-        Write-Host $output
-
-        # Parse the .vip path from the line "Operation output: ..."
-        $vipPath = ($output -join "`n" | Select-String -Pattern '(\S+\.vip)' | ForEach-Object {
-            $_.Matches[0].Groups[1].Value
-        })
-
-        if (-not $vipPath) {
-          Write-Error "Failed to parse VIP file path from output"
-          exit 1
-        }
-
-        Write-Host "Extracted VIP path: $vipPath"
-
-        # Set output for later steps
-        "vip-path=$vipPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          -Verbosity Minimal
       shell: powershell

@@ -12,21 +12,9 @@ inputs:
 runs:
   using: "composite"
   steps:
-      - run: |
-          $args = @(
-            "-OperationName LinkToPPL"
-            "-ProjectPath `"$env:GITHUB_WORKSPACE\${{ inputs.project-path }}`""
-            "-ppl `"${{ inputs.ppl-path }}`""
-            "-LabVIEWPath `"$env:LabVIEWPath`""
-            "-PortNumber `"$env:LabVIEWPort`""
-            "-LogToConsole true"
-            "-Verbosity Minimal"
-            "-Headless"
-          )
-          $cmd = "LabVIEWCLI " + ($args -join " ")
-          Write-Host "Running: $cmd"
-          $output = Invoke-Expression $cmd
-          Write-Host "Result:"
-          Write-Host $output
-
-        shell: powershell
+    - run: |
+        & "${{ github.action_path }}\..\lvci\lvci.ps1" run `
+          -Operation LinkToPPL `
+          -OperationArguments '-ProjectPath', "$env:GITHUB_WORKSPACE\${{ inputs.project-path }}", '-ppl', "${{ inputs.ppl-path }}" `
+          -Verbosity Minimal
+      shell: powershell
