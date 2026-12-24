@@ -1,0 +1,100 @@
+# Tests, builds and releases a version tag in one job, so LabVIEW starts only once.
+# See "New repositories" in README.md.
+name: LabVIEW release
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: 'Label of the runner with LabVIEW'
+        type: string
+        required: true
+      tests:
+        description: 'Folder or project with the LUnit tests. Empty to release without testing.'
+        type: string
+        default: 'tests'
+      project:
+        description: 'LabVIEW project to build. Empty if there is nothing to build.'
+        type: string
+        default: ''
+      build-spec:
+        description: 'Build specification in the project'
+        type: string
+        default: ''
+      target:
+        description: 'Target of the build specification'
+        type: string
+        default: 'My Computer'
+      artifact-type:
+        description: 'Extension of the built file to release, such as nipkg. Empty to release only the VI package.'
+        type: string
+        default: ''
+      vipb:
+        description: 'VI package build specification (.vipb). Empty if there is no VI package.'
+        type: string
+        default: ''
+      labview-version:
+        description: 'LabVIEW version of the VI package, such as "20.0"'
+        type: string
+        default: ''
+      timeout-minutes:
+        description: 'Limit for the whole job'
+        type: number
+        default: 180
+permissions:
+  contents: write   # the release
+  checks: write     # the test report
+  statuses: write   # the result shown on the release
+jobs:
+  release:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - id: version
+        uses: astemes/astemes-github-actions/getVersion@v1
+      # Failed tests are reported and shown on the release, but never stop it.
+      - name: Test
+        if: inputs.tests != ''
+        continue-on-error: true
+        uses: astemes/astemes-github-actions/runLUnit@v1
+        with:
+          path: ${{ inputs.tests }}
+      - name: Build
+        id: build
+        if: inputs.project != ''
+        uses: astemes/astemes-github-actions/buildLVBuildSpec@v1
+        with:
+          project-path: ${{ inputs.project }}
+          build-spec: ${{ inputs.build-spec }}
+          target: ${{ inputs.target }}
+          version: ${{ steps.version.outputs.version }}
+          build-type: ${{ inputs.artifact-type || 'nipkg' }}
+      - name: Check that there is a file to release
+        if: inputs.artifact-type != '' && steps.build.outputs.artifact-path == ''
+        shell: powershell
+        run: |
+          Write-Host "::error::The build made no .$env:ARTIFACT_TYPE file to release."
+          exit 1
+        env:
+          ARTIFACT_TYPE: ${{ inputs.artifact-type }}
+      - name: Build the VI package
+        id: vip
+        if: inputs.vipb != ''
+        uses: astemes/astemes-github-actions/buildVIPackage@v1
+        with:
+          vipb-path: ${{ inputs.vipb }}
+          lv-version: ${{ inputs.labview-version }}
+          pkg-version: ${{ steps.version.outputs.version }}
+      - name: Release the built file
+        if: inputs.artifact-type != ''
+        uses: astemes/astemes-github-actions/releaseFile@v1
+        with:
+          file-path: ${{ steps.build.outputs.artifact-path }}
+      - name: Release the VI package
+        if: inputs.vipb != ''
+        uses: astemes/astemes-github-actions/releaseFile@v1
+        with:
+          file-path: ${{ steps.vip.outputs.artifact-path }}
