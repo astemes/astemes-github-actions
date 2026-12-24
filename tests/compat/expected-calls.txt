@@ -1,0 +1,2 @@
+# The LabVIEW tool calls made by .github/workflows/compatibility.yml, one per line.
+# When a change is intended, copy the new lines from the log of the "Check the results" step.
