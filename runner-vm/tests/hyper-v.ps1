@@ -43,7 +43,7 @@ $clock = [Diagnostics.Stopwatch]::StartNew()
 & $tool init -Root $Root
 & $tool base -Root $Root -Iso $Iso -Edition $Edition -DiskGB 64
 Write-Host "TIME    base disk: $([int]$clock.Elapsed.TotalSeconds) s"; $clock.Restart()
-& $tool rebuild -Root $Root -Path $repo -KeepFailed
+& $tool rebuild -Root $Root -Path $repo
 Write-Host "TIME    first build: $([int]$clock.Elapsed.TotalSeconds) s"
 
 $identity = Get-Identity
@@ -58,15 +58,13 @@ Test-That 'this host is not reachable from the machine' {
     try {
         $blocked = -not (Invoke-InMachine { [Net.Sockets.TcpClient]::new().ConnectAsync('172.30.77.1', 48123).Wait(4000) })
         # The same connection must work without the rules, or the check proves nothing.
-        Get-VMNetworkAdapterAcl ci-selftest | Remove-VMNetworkAdapterAcl
+        Get-VMNetworkAdapterExtendedAcl -VMName ci-selftest | Remove-VMNetworkAdapterExtendedAcl
         $open = Invoke-InMachine { [Net.Sockets.TcpClient]::new().ConnectAsync('172.30.77.1', 48123).Wait(4000) }
         $blocked -and $open
     } finally {
         $listener.Stop()
         Remove-NetFirewallRule -Name ci-selftest
-        foreach ($range in '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16', '100.64.0.0/10', '::/0') {
-            Add-VMNetworkAdapterAcl -VMName ci-selftest -RemoteIPAddress $range -Direction Both -Action Deny
-        }
+        & (Get-Module CiVm) { Add-NetworkRule ci-selftest }
     }
 }
 

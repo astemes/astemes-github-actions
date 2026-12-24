@@ -462,9 +462,18 @@ function New-CiMachine($Config) {
     # address that no manufacturer hands out, the rest comes from the name.
     $hash = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($name))
     Set-VMNetworkAdapter -VMName $name -StaticMacAddress ('0A155D{0:X2}{1:X2}{2:X2}' -f $hash[0], $hash[1], $hash[2])
-    # Internet only: no other customer's machine, no Astemes network, not this host.
+    Add-NetworkRule $name
+}
+
+function Add-NetworkRule([string]$VmName) {
+    # Internet only: no other customer's machine, no local network, not this host.
+    # Extended rules, because the plain ones also block finding the gateway (ARP).
+    $weight = 100
     foreach ($range in '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16', '100.64.0.0/10', '::/0') {
-        Add-VMNetworkAdapterAcl -VMName $name -RemoteIPAddress $range -Direction Both -Action Deny
+        foreach ($direction in 'Inbound', 'Outbound') {
+            Add-VMNetworkAdapterExtendedAcl -VMName $VmName -Action Deny -Direction $direction -RemoteIPAddress $range -Weight $weight
+            $weight++
+        }
     }
 }
 
