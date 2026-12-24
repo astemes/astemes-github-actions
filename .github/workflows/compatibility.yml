@@ -36,6 +36,8 @@ jobs:
           New-Item -ItemType Directory docs/10_Basics, tests, source | Out-Null
           Set-Content docs/10_Basics/Basics.md '# Basics'
           Set-Content source/fake-package.nipkg 'not a real package'
+          git init --quiet   # the test reporter lists the files tracked by git
+          git add docs source
         shell: powershell
 
       - id: version
