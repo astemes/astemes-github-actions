@@ -8,6 +8,8 @@
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# Windows PowerShell downloads many times slower with its progress bar.
+$ProgressPreference = 'SilentlyContinue'
 
 $script:SwitchName = 'ci-nat'
 $script:GuestUser = 'ci'
@@ -594,6 +596,7 @@ function Invoke-CiRebuild([string]$Path, [int]$WaitMinutes, [switch]$KeepFailed)
             Restart-Guest $name $credential
             Write-Step 'Verifying'
             Invoke-Guest $name $credential 'verify.ps1' | Out-Host
+            $inventory = @(Invoke-Guest $name $credential 'inventory.ps1')
 
             foreach ($repo in $config.repos) {
                 Write-Step "Registering a runner for $repo"
@@ -636,6 +639,11 @@ function Invoke-CiRebuild([string]$Path, [int]$WaitMinutes, [switch]$KeepFailed)
             throw $failure
         }
         # From here on the new machine is in use, so problems are only reported.
+        if ($inventory) {
+            [void](New-Item -ItemType Directory -Force (Join-Path $Path 'inventory'))
+            [IO.File]::WriteAllLines((Join-Path $Path 'inventory\nipkg.txt'), [string[]]$inventory)  # UTF-8 without a marker
+            Write-Step 'Wrote inventory\nipkg.txt. Commit it, so the weekly dependency check sees the NI software.'
+        }
         if ($old) {
             Remove-RepoRunner @(@($old.repos) + $config.repos | Sort-Object -Unique) $name -ExceptStamp $stamp
         }

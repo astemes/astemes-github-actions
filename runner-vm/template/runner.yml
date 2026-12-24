@@ -28,7 +28,7 @@ ni:
   # Read NI's licence agreements for the packages below before setting this to true.
   acceptEulas: false
   feeds: []
-#    - https://download.ni.com/support/nipkg/products/ni-l/ni-labview-2026/26.1/released
+#    - https://download.ni.com/support/nipkg/products/ni-l/ni-labview-2026/26.3/released
   packages: []
 #    - ni-labview-2026-core-en
 #    - ni-labview-command-line-interface-x86

@@ -36,3 +36,33 @@ jobs:
       - name: Build, reset and rebuild a machine
         shell: powershell
         run: .\runner-vm\tests\hyper-v.ps1 -Iso D:\windows.iso
+      - name: Diagnose the network
+        if: failure()
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Continue'; $ProgressPreference = 'SilentlyContinue'
+          Import-Module .\runner-vm\CiVm.psm1 -Force; Set-CiRoot D:\ci-selftest
+          $cred = & (Get-Module CiVm) { Get-GuestCredential selftest }
+          function Probe($what) {
+            Write-Host "--- $what"
+            Invoke-Command -VMName ci-selftest -Credential $cred {
+              foreach ($t in @('172.30.77.1',0),@('1.1.1.1',53),@('1.1.1.1',443),@('140.82.112.3',443)) {
+                if ($t[1]) { $c = [Net.Sockets.TcpClient]::new(); $ok = try { $c.ConnectAsync($t[0], $t[1]).Wait(4000) } catch { "$($_.Exception.InnerException.InnerException.Message)" } } else { $ok = Test-Connection $t[0] -Count 1 -Quiet }
+                "$($t -join ':') $ok"
+              }
+              "dns: " + [bool](Resolve-DnsName github.com -Type A -ErrorAction SilentlyContinue)
+            }
+          }
+          Get-NetNat | Format-List Name,InternalIPInterfaceAddressPrefix,Active,Store
+          Get-NetIPAddress -AddressFamily IPv4 | Format-Table IPAddress,PrefixLength,InterfaceAlias
+          Get-NetIPInterface -AddressFamily IPv4 | Format-Table InterfaceAlias,Forwarding,ConnectionState
+          Resolve-DnsName github.com -Server 1.1.1.1 -Type A | Select -First 1 | Out-String
+          Invoke-Command -VMName ci-selftest -Credential $cred { ipconfig /all; route print -4 }
+          Probe 'as built'
+          Get-VMNetworkAdapterAcl ci-selftest | Format-Table Direction,RemoteIPAddress,RemoteMacAddress,Action
+          Get-VMNetworkAdapterAcl ci-selftest | Remove-VMNetworkAdapterAcl
+          Probe 'without access rules'
+          Stop-Service docker,hns -Force; Get-NetNat | ? Name -ne 'ci-nat' | Remove-NetNat -Confirm:$false
+          Probe 'without docker'
+          Set-NetIPInterface -AddressFamily IPv4 -Forwarding Enabled
+          Probe 'with forwarding'

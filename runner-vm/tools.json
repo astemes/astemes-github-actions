@@ -13,5 +13,10 @@
     "version": "0.5.0",
     "url": "https://github.com/labview-package-manager/lvpm/releases/download/v0.5.0/lvpm-x86_64-pc-windows-msvc.zip",
     "sha256": "9d7bd0f3d91cf9c9b7376d9a6cc28699d4843476dde99d5974379d17264a5c4f"
+  },
+  "nipm": {
+    "version": "26.5.0",
+    "url": "https://download.ni.com/support/nipkg/products/ni-package-manager/installers/NIPackageManager26.5.0.exe",
+    "sha256": "4f8acfc642dfd970c0879ad3ec449bf0d12d1fad48844d8176b596acf5e1f976"
   }
 }

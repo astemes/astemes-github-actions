@@ -43,7 +43,7 @@ $clock = [Diagnostics.Stopwatch]::StartNew()
 & $tool init -Root $Root
 & $tool base -Root $Root -Iso $Iso -Edition $Edition -DiskGB 64
 Write-Host "TIME    base disk: $([int]$clock.Elapsed.TotalSeconds) s"; $clock.Restart()
-& $tool rebuild -Root $Root -Path $repo
+& $tool rebuild -Root $Root -Path $repo -KeepFailed
 Write-Host "TIME    first build: $([int]$clock.Elapsed.TotalSeconds) s"
 
 $identity = Get-Identity

@@ -56,7 +56,6 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$ProgressPreference = 'SilentlyContinue'
 Import-Module (Join-Path $PSScriptRoot 'CiVm.psm1') -Force
 
 function Assert-Given([string]$Name) {

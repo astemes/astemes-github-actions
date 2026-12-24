@@ -45,9 +45,7 @@ function Install-NiSoftware {
     if (-not $config.niPackages) { return }
     $nipkg = "$env:ProgramFiles\National Instruments\NI Package Manager\nipkg.exe"
     if (-not (Test-Path $nipkg)) {
-        $setup = 'C:\ci\payload\nipm.exe'
-        if (-not (Test-Path $setup)) { throw 'NI Package Manager is not in tools.json.' }
-        $result = Invoke-Native $setup @('--quiet', '--accept-eulas', '--prevent-reboot') -Allow 0, -125071
+        $result = Invoke-Native C:\ci\payload\nipm.exe @('--quiet', '--accept-eulas', '--prevent-reboot') -Allow 0, -125071
         if ($result -eq -125071) { return 'restart' }
     }
     Add-MachinePath (Split-Path $nipkg)
