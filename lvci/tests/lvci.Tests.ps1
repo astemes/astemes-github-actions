@@ -16,15 +16,14 @@ BeforeAll {
     function Invoke-Lvci {
         # A new process, as in a workflow step, so exit codes are real.
         $text = & $shell -NoProfile -NonInteractive -File $lvci @args 2>&1 | Out-String
-        $resultPath = Get-Content $env:GITHUB_OUTPUT -ErrorAction SilentlyContinue |
-            Where-Object { $_ -like 'result-path=*' } | Select-Object -Last 1
-        [pscustomobject]@{
-            ExitCode = $LASTEXITCODE
-            Text     = $text
-            Outputs  = @(Get-Content $env:GITHUB_OUTPUT -ErrorAction SilentlyContinue)
-            Result   = if ($resultPath) { Get-Content -Raw ($resultPath -replace '^result-path=', '') | ConvertFrom-Json }
-            Sent     = if (Test-Path $env:FAKE_ARGS) { @(Get-Content -Raw $env:FAKE_ARGS | ConvertFrom-Json) }
-        }
+        $exitCode = $LASTEXITCODE
+        $outputs = @(Get-Content $env:GITHUB_OUTPUT -ErrorAction SilentlyContinue)
+        $resultPath = $outputs -like 'result-path=*' -replace '^result-path=', '' | Select-Object -Last 1
+        $result = $null
+        $sent = @()
+        if ($resultPath) { $result = Get-Content -Raw $resultPath | ConvertFrom-Json }
+        if (Test-Path $env:FAKE_ARGS) { $sent = Get-Content -Raw $env:FAKE_ARGS | ConvertFrom-Json }
+        [pscustomobject]@{ ExitCode = $exitCode; Text = $text; Outputs = $outputs; Result = $result; Sent = $sent }
     }
 }
 
