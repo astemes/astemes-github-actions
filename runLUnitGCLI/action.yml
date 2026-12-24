@@ -25,6 +25,7 @@ runs:
         shell: powershell
       # Shows the result on the releases made from this commit. Only warns if that is not possible.
       - name: Record unit test result
+        continue-on-error: true
         if: ${{ !cancelled() }}
         run: |
           & "${{ github.action_path }}\..\unitTestResult\UnitTestResult.ps1" -Record `
