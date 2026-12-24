@@ -154,6 +154,29 @@ Describe 'lvci' {
             $run.Text | Should -Match '::error title=lvci::RunVIAnalyzer failed with exit code 3'
             $run.Text | Should -Match 'fake log line'
         }
+        It 'accepts an exit code that is listed as success, and passes it on' {
+            $env:FAKE_MODE = 'fail'
+            # -File cannot pass a list, so call it as a workflow step does.
+            & $shell -NoProfile -NonInteractive -Command "& '$lvci' run -Operation RunVIAnalyzer -SuccessExitCodes 0, 3; exit `$LASTEXITCODE" | Out-Null
+            $LASTEXITCODE | Should -Be 3
+            $path = (Get-Content $env:GITHUB_OUTPUT) -like 'result-path=*' -replace '^result-path=', ''
+            (Get-Content -Raw $path | ConvertFrom-Json).success | Should -BeTrue
+        }
+        It 'only warns with -WarnOnly' {
+            $env:FAKE_MODE = 'fail'
+            $run = Invoke-Lvci run -Operation MassCompile -WarnOnly
+            $run.ExitCode | Should -Be 0
+            $run.Text | Should -Match '::warning title=lvci::MassCompile failed'
+            $run.Text | Should -Not -Match '::error'
+            $run.Result.success | Should -BeFalse
+        }
+        It 'does not print a password' {
+            $command = "& '$lvci' run -Operation RunVIAnalyzer -OperationArguments '-ConfigPassword', 'hunter2'"
+            $text = & $shell -NoProfile -NonInteractive -Command $command | Out-String
+            $text | Should -Match 'ConfigPassword \*\*\*'
+            $text | Should -Not -Match 'hunter2'
+            Get-Content -Raw $env:FAKE_ARGS | Should -Match 'hunter2'
+        }
         It 'explains a missing LabVIEWCLI' {
             $env:LVCI_LABVIEWCLI = Join-Path $work 'nowhere.exe'
             $run = Invoke-Lvci run -Operation MassCompile
@@ -210,6 +233,17 @@ Describe 'lvci' {
         It 'does not take LabVIEW.exe for a built file' -Skip:([IO.Path]::DirectorySeparatorChar -ne '\') {
             $output = 'Using LabVIEW: "C:\Program Files\LabVIEW 2020\LabVIEW.exe"', 'Operation output: ', 'C:\out\My App.exe'
             Get-ReportedPath $output exe | Should -Be 'C:\out\My App.exe'
+        }
+    }
+
+    Context 'paths' {
+        It 'puts <path> in the workspace' -Skip:([IO.Path]::DirectorySeparatorChar -ne '\') -ForEach @(
+            @{ path = 'source\a.lvproj' }, @{ path = '\source\a.lvproj' }, @{ path = './source/a.lvproj' }
+        ) {
+            Resolve-WorkspacePath $path | Should -Be (Join-Path $work 'source\a.lvproj')
+        }
+        It 'keeps a full path' {
+            Resolve-WorkspacePath $work | Should -Be $work
         }
     }
 
