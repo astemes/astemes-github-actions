@@ -50,7 +50,7 @@ $identity = Get-Identity
 Test-That 'customer setup ran, with a restart' { Invoke-InMachine { Test-Path C:\installed.txt } }
 Test-That 'runner.yml variables are set' { (Invoke-InMachine { [Environment]::GetEnvironmentVariable('SELFTEST', 'Machine') }) -eq 'yes' }
 Test-That 'password file and installers are gone' { -not (Invoke-InMachine { (Test-Path C:\Windows\Panther\unattend.xml) -or (Test-Path C:\ci\payload) }) }
-Test-That 'GitHub is reachable' { (Invoke-InMachine { (Invoke-WebRequest https://api.github.com/zen -UseBasicParsing).StatusCode }) -eq 200 }
+Test-That 'GitHub is reachable' { (Invoke-InMachine { (Invoke-WebRequest https://github.com/robots.txt -UseBasicParsing).StatusCode }) -eq 200 }
 Test-That 'this host is not reachable from the machine' {
     $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Any, 48123)
     New-NetFirewallRule -Name ci-selftest -DisplayName ci-selftest -Direction Inbound -Protocol TCP -LocalPort 48123 -Action Allow | Out-Null
