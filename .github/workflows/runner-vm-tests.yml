@@ -1,0 +1,38 @@
+name: runner-vm tests
+on:
+  push:
+    paths: ['runner-vm/**', '.github/workflows/runner-vm-tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: runner-vm-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Unit tests in Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          Install-Module powershell-yaml -RequiredVersion 0.4.12 -Scope CurrentUser -Force
+          Import-Module Pester -MinimumVersion 5.0
+          Invoke-Pester runner-vm/tests/CiVm.Tests.ps1 -Output Detailed -CI
+  hyper-v:
+    # GitHub's Windows runner has Hyper-V, so this builds a real machine from Microsoft's
+    # evaluation image. The machine disappears with the runner.
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download the Windows 11 Enterprise evaluation ISO
+        shell: powershell
+        run: |
+          curl.exe -sSfL --retry 3 -o D:\windows.iso 'https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us'
+          if ($LASTEXITCODE) { throw 'Download failed.' }
+          Get-Item D:\windows.iso | Format-List Length
+      - name: Build, reset and rebuild a machine
+        shell: powershell
+        run: .\runner-vm\tests\hyper-v.ps1 -Iso D:\windows.iso

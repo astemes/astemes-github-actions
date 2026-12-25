@@ -1,0 +1,18 @@
+# Shows that jobs reach this machine. Start it from the Actions tab.
+name: Machine trial
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ci-astemes
+    timeout-minutes: 15
+    steps:
+      - name: Show the machine
+        shell: powershell
+        run: |
+          "$env:COMPUTERNAME, LabVIEW: $env:LabVIEWPath, port $env:LabVIEWPort"
+          Get-ChildItem Env: | Where-Object Name -like 'LVPM_*'
+      - name: Run the machine's own checks
+        shell: powershell
+        run: C:\ci\guest\verify.ps1
