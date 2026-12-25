@@ -1,4 +1,5 @@
 import argparse
+import os
 import yaml
 import excel_renderer.excel_renderer as excel_renderer
 import nav_generator.nav_generator as nav_generator
@@ -37,6 +38,7 @@ hide_generator_notice=False):
         builder.add_plantuml()
         builder.hide_generator_notice(hide_generator_notice)
         builder.add_theme_feature("navigation.indexes")
+        builder.add_hook(Path(__file__).with_name("keep_ci_reports.py"), mkdocs_file.parent)
         yaml.dump(builder.yaml,file)
     return "Generated " + str(mkdocs_file.resolve())
 
@@ -123,6 +125,9 @@ class Mkdocs_Builder:
     def enable_darkmode(self):
         self.yaml.update( {'palette': [{'media': '(prefers-color-scheme: light)', 'scheme': 'default', 'toggle': {'icon': 'material/toggle-switch-off-outline', 'name': 'Switch to dark mode'}}, {'media': '(prefers-color-scheme: dark)', 'scheme': 'slate', 'toggle': {'icon': 'material/toggle-switch', 'name': 'Switch to light mode'}}]})
             
+    def add_hook(self, hook, config_directory):
+        self.yaml.setdefault("hooks", []).append(Path(os.path.relpath(hook, config_directory)).as_posix())
+
     def add_plugin(self,plugin):
         try:
             self.yaml["plugins"].append(plugin)
