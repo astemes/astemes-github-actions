@@ -1,0 +1,57 @@
+name: vidiff tests
+on:
+  pull_request:
+    paths:
+      - 'vidiff/**'
+      - 'buildDocs/**'
+      - 'mkdocs_builder/**'
+      - '.github/workflows/vidiff*.yml'
+permissions:
+  contents: read
+jobs:
+  unit:
+    name: Without LabVIEW
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m pip install --quiet mkdocs==1.6.1
+      - run: python3 -m unittest discover --start-directory vidiff/tests --verbose
+  labview:
+    name: LUnit commit in LabVIEW
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-lunit
+          path: lunit
+          fetch-depth: 0
+          filter: 'blob:none'
+      - id: diff
+        uses: ./vidiff
+        with:
+          repository-path: lunit
+          # One changed VI, five new ones and two class files.
+          base: 8caf5a3
+          head: 237b8e4
+          comment: false
+          pages: false
+          retention-days: 7
+      - name: Check the report
+        run: |
+          test "$COUNT" = 6
+          test -n "$URL"
+          grep --quiet '1 changed, 5 new' "$RUNNER_TEMP/vidiff-summary.md"
+        env:
+          COUNT: ${{ steps.diff.outputs.vi-count }}
+          URL: ${{ steps.diff.outputs.report-url }}
+  workflow:
+    name: Shared workflow
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/vidiff.yml
+    with:
+      pages: 'false'
