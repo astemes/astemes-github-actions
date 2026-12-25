@@ -1,0 +1,56 @@
+name: lvdeps tests
+on:
+  pull_request:
+    paths: ['lvdeps/**', 'writeSbom/**', '.github/workflows/lvdeps-tests.yml']
+  push:
+    branches: [main, 'claude/project-thread-wdb2z3']
+    paths: ['lvdeps/**', 'writeSbom/**', '.github/workflows/lvdeps-tests.yml']
+permissions:
+  contents: read
+jobs:
+  unit:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s lvdeps/tests -t . -v
+      - name: Write a bill of materials
+        id: sbom
+        if: runner.os == 'Windows'
+        uses: ./writeSbom
+        with:
+          version: 1.2.3
+      - name: Check the bill of materials
+        if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          FILE: ${{ steps.sbom.outputs.file-path }}
+        run: |
+          $bom = Get-Content $env:FILE -Raw | ConvertFrom-Json
+          if ($bom.metadata.component.version -ne '1.2.3') { throw 'The version is missing' }
+
+  # Public package sources and public repositories only: anyone can read this log.
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: lvdeps/install-lvpm.sh "$RUNNER_TEMP/lvpm"
+      - name: List the packages in the public sources
+        run: '"$RUNNER_TEMP/lvpm/lvpm" search --all --json > "$RUNNER_TEMP/catalog.jsonl"'
+      - name: Read NI's CVE records
+        run: lvdeps/fetch-ni-cves.sh "$RUNNER_TEMP/ni-cves.json"
+      - name: Check public repositories
+        run: |
+          for name in astemes-lunit astemes-lmock astemes-lunit-parameterized astemes-triarc-framework; do
+            git clone --quiet --depth 1 "https://github.com/astemes/$name" "$RUNNER_TEMP/$name"
+            python3 -m lvdeps check "$RUNNER_TEMP/$name" --ni "$RUNNER_TEMP/ni-cves.json" \
+              --catalog "$RUNNER_TEMP/catalog.jsonl" --output "$RUNNER_TEMP/report.md" || [ $? -eq 2 ]
+            { echo "# $name"; cat "$RUNNER_TEMP/report.md"; } | tee -a "$GITHUB_STEP_SUMMARY"
+          done

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.6.0",
+  "id": "LVSA-2026-0001",
+  "modified": "2026-12-24T00:00:00Z",
+  "published": "2026-12-24T00:00:00Z",
+  "aliases": [],
+  "related": ["CVE-2018-25032", "CVE-2022-37434"],
+  "summary": "OpenG ZIP before 5.0 contains zlib 1.2.11 or older",
+  "details": "According to its release notes, OpenG ZIP 4.2 was built with zlib 1.2.11 and 5.0 with zlib 1.3. zlib before 1.2.12 can corrupt memory while compressing some input (CVE-2018-25032). zlib up to 1.2.12 can overflow a buffer when a program reads the extra field of a gzip header (CVE-2022-37434); it is not known whether OpenG ZIP does that. This advisory is derived from the bundled zlib version, not from a test of the package.",
+  "affected": [
+    {
+      "package": { "ecosystem": "VIPM", "name": "oglib_lvzip" },
+      "ranges": [
+        { "type": "ECOSYSTEM", "events": [{ "introduced": "0" }, { "fixed": "5.0.0" }] }
+      ]
+    }
+  ],
+  "references": [
+    { "type": "PACKAGE", "url": "https://www.vipm.io/package/oglib_lvzip/" },
+    { "type": "ADVISORY", "url": "https://www.cve.org/CVERecord?id=CVE-2018-25032" },
+    { "type": "ADVISORY", "url": "https://www.cve.org/CVERecord?id=CVE-2022-37434" }
+  ],
+  "database_specific": { "severity": "HIGH" }
+}

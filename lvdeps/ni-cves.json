@@ -1,0 +1,2524 @@
+[
+ {
+  "id": "CVE-2023-4570",
+  "title": "Improper Restriction in NI MeasurementLink Python Services",
+  "published": "2023-10-05",
+  "score": 8.8,
+  "url": "https://www.ni.com/en/support/documentation/supplemental/23/improper-restriction-in-ni-measurementlink-python-services.html",
+  "affected": [
+   {
+    "product": "MeasurementLink",
+    "ranges": [
+     {
+      "version": "1.0.0",
+      "lessThanOrEqual": "1.1.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2023-4601",
+  "title": "Stack-based Buffer Overflow in NI System Configuration Software",
+  "published": "2023-10-18",
+  "score": 8.1,
+  "url": "https://www.ni.com/en/support/documentation/supplemental/23/stack-based-buffer-overflow-in-ni-system-configuration.html",
+  "affected": [
+   {
+    "product": "System Configuration",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "23.5.*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2023-5136",
+  "title": "Incorrect Permission Assignment in the TopoGrafix DataPlugin for GPX",
+  "published": "2023-11-08",
+  "score": 5.5,
+  "url": "https://www.ni.com/en/support/documentation/supplemental/23/incorrect-permission-assignment-in-the-topografix-dataplug-for-gpx.html",
+  "affected": [
+   {
+    "product": "TopoGrafix DataPlugin for GPX",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "2023 Q4"
+     }
+    ]
+   },
+   {
+    "product": "DIAdem",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "2023 Q2"
+     }
+    ]
+   },
+   {
+    "product": "VeriStand",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2023 Q4"
+     }
+    ]
+   },
+   {
+    "product": "FlexLogger",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2023 Q4"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-10494",
+  "title": "Out of bounds read in HeapObjMapImpl.cpp in NI LabVIEW",
+  "published": "2024-12-10",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-read-vulnerabilities-in-ni-labview-.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.3"
+     },
+     {
+      "version": "23.0.0",
+      "lessThanOrEqual": "23.3.4"
+     },
+     {
+      "version": "24.0.0",
+      "lessThanOrEqual": "24.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-10495",
+  "title": "Out of bounds read when loading the font table in fontmgr.cpp in NI LabVIEW",
+  "published": "2024-12-10",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-read-vulnerabilities-in-ni-labview-.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.3"
+     },
+     {
+      "version": "23.0.0",
+      "lessThanOrEqual": "23.3.4"
+     },
+     {
+      "version": "24.0.0",
+      "lessThanOrEqual": "24.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-10496",
+  "title": "Out of bounds read in BuildFontMap in fontmgr.cpp in NI LabVIEW",
+  "published": "2024-12-10",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-read-vulnerabilities-in-ni-labview-.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.3"
+     },
+     {
+      "version": "23.0.0",
+      "lessThanOrEqual": "23.3.4"
+     },
+     {
+      "version": "24.0.0",
+      "lessThanOrEqual": "224.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-1155",
+  "title": "Incorrect permissions for shared NI SystemLink Elixir based services",
+  "published": "2024-02-20",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/incorrect-permissions-for-shared-systemlink-elixir-based-service.html",
+  "affected": [
+   {
+    "product": "SystemLink Server",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2023 Q3"
+     }
+    ]
+   },
+   {
+    "product": "FlexLogger",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2022 Q3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-1156",
+  "title": "",
+  "published": "2024-02-20",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/incorrect-permissions-for-shared-systemlink-elixir-based-service.html",
+  "affected": [
+   {
+    "product": "SystemLink Server",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2023 Q3"
+     }
+    ]
+   },
+   {
+    "product": "FlexLogger",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2022 Q3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-12740",
+  "title": "Dependency on Vulnerable Third-Party Component exposes Vulnerabilities in NI Vision Software",
+  "published": "2025-01-27",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/dependency-on-vulnerable-third-party-component-exposes-vulnerabi.html",
+  "affected": [
+   {
+    "product": "Vision Development Module",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "25.0.0"
+     }
+    ]
+   },
+   {
+    "product": "FlexRIO",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "25.0.0"
+     }
+    ]
+   },
+   {
+    "product": "NI-IMAQdx",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "23.1.0"
+     }
+    ]
+   },
+   {
+    "product": "Vision Acquisition Software",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "23.1.0"
+     }
+    ]
+   },
+   {
+    "product": "Vision Builder for Automated Inspection",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "24.0.0"
+     }
+    ]
+   },
+   {
+    "product": "Data Record AD",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2.0.0"
+     }
+    ]
+   },
+   {
+    "product": "FRC Game Tools",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "25.0.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-12741",
+  "title": "Deserialization Of Untrusted Data Vulnerability In NI DAQExpress Project File",
+  "published": "2024-12-18",
+  "score": 7.8,
+  "url": "https://knowledge.ni.com/KnowledgeArticleDetails?id=kA00Z000000kFD7SAM&l=en-US",
+  "affected": [
+   {
+    "product": "DAQExpress",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "5.1.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-12742",
+  "title": "Deserialization of Untrusted Data Vulnerability in NI G Web Development Software",
+  "published": "2025-03-06",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/deserialization-of-untrusted-data-vulnerability-in-ni-g-web-deve.html",
+  "affected": [
+   {
+    "product": "G Web Development Software",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-23608",
+  "title": "Out of Bounds Write Due to Missing Bounds Check in LabVIEW",
+  "published": "2024-03-11",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-write-due-to-missing-bounds-check-in-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2024 Q1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-23609",
+  "title": "Improper Error Handling Issue in LabVIEW",
+  "published": "2024-03-11",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/improper-error-handling-issues-in-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2024 Q1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-23610",
+  "title": "Out of Bounds Write Due to Missing Bounds Check in LabVIEW",
+  "published": "2024-03-11",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-write-due-to-missing-bounds-check-in-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2024 Q1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-23611",
+  "title": "Out of Bounds Write Due to Missing Bounds Check in LabVIEW",
+  "published": "2024-03-11",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-write-due-to-missing-bounds-check-in-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2024 Q1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-23612",
+  "title": "Improper Error Handling Issue in LabVIEW",
+  "published": "2024-03-11",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/improper-error-handling-issues-in-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2024 Q1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-4044",
+  "title": "Deserialization of Untrusted Data Vulnerability in FlexLogger and InstrumentStudio",
+  "published": "2024-05-10",
+  "score": 7.8,
+  "url": "https://ni.com/r/CVE-2024-4044",
+  "affected": [
+   {
+    "product": "FlexLogger",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "24.1"
+     }
+    ]
+   },
+   {
+    "product": "InstrumentStudio",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "24.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-4079",
+  "title": "Out of Bounds Read Due to Missing Bounds Check in LabVIEW",
+  "published": "2024-07-23",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-read-due-to-missing-bounds-check-in-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "24.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-4080",
+  "title": "Memory Corruption Due to Improper Length Checks in LabVIEW tdcore.dll",
+  "published": "2024-07-23",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-issues-due-to-improper-length-checks-in-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "24.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-4081",
+  "title": "Memory Corruption Due to Improper Length Check in NI LabVIEW",
+  "published": "2024-07-23",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-issues-due-to-improper-length-checks-in-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "24.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-5602",
+  "title": "Stack-based Buffer Overflow Vulnerability in NI I/O Trace Tool",
+  "published": "2024-07-23",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/stack-based-buffer-overflow-vulnerability-in-ni-io-trace-tool.html",
+  "affected": [
+   {
+    "product": "IO Trace Tool",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "24.3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-6121",
+  "title": "NI SystemLink Server Ships Out of Date Redis Version",
+  "published": "2024-07-22",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/ni-systemlink-server-ships-out-of-date-redis-version.html",
+  "affected": [
+   {
+    "product": "SystemLink Server",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "24.1.0"
+     }
+    ]
+   },
+   {
+    "product": "FlexLogger",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "23.2.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-6122",
+  "title": "Incorrect Default Directory Permissions for NI SystemLink Redis Service",
+  "published": "2024-07-22",
+  "score": 5.5,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/incorrect-default-directory-permissions-for-ni-systemlink-redis-service.html",
+  "affected": [
+   {
+    "product": "SystemLink Server",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "24.1.0"
+     }
+    ]
+   },
+   {
+    "product": "FlexLogger",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "23.2.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-6638",
+  "title": "Integer Overflow Vulnerability Reading TDMS Files in LabVIEW",
+  "published": "2024-07-22",
+  "score": 5.5,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/integer-overflow-vulnerability-reading-tdms-files-in-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "24.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-6675",
+  "title": "Deserialization of Untrusted Data Vulnerability in NI VeriStand Project File",
+  "published": "2024-07-22",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/deserialization-of-untrusted-data-vulnerability-in-ni-veristand-project-file.html",
+  "affected": [
+   {
+    "product": "VeriStand",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "24.5.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-6791",
+  "title": "Directory Path Traversal Vulnerability in NI VeriStand with vsmodel Files",
+  "published": "2024-07-22",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/directory-path-traversal-vulnerability-in-ni-veristand-with-vsmodel-files.html",
+  "affected": [
+   {
+    "product": "VeriStand",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "24.5.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-6793",
+  "title": "Deserialization of Untrusted Data in NI VeriStand DataLogging Server",
+  "published": "2024-07-22",
+  "score": 9.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/deserialization-of-untrusted-data-vulnerabilities-in-ni-veristand.html",
+  "affected": [
+   {
+    "product": "VeriStand",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "24.5.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-6794",
+  "title": "Deserialization of Untrusted Data in NI VeriStand Waveform Streaming Server",
+  "published": "2024-07-22",
+  "score": 9.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/deserialization-of-untrusted-data-vulnerabilities-in-ni-veristand.html",
+  "affected": [
+   {
+    "product": "VeriStand",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "24.5.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-6805",
+  "title": "Missing Authorization Checks in NI VeriStand Gateway for File Transfer Resources",
+  "published": "2024-07-22",
+  "score": 7.5,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/missing-authorization-checks-in-ni-veristand-gateway.html",
+  "affected": [
+   {
+    "product": "VeriStand",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "24.5.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2024-6806",
+  "title": "Missing Authorization Checks In NI VeriStand Gateway For Project Resources",
+  "published": "2024-07-22",
+  "score": 9.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/missing-authorization-checks-in-ni-veristand-gateway.html",
+  "affected": [
+   {
+    "product": "VeriStand",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "24.5.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-10203",
+  "title": "Relative Path Traversal Vulnerability in Digilent WaveForms",
+  "published": "2025-09-15",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/relative-path-traversal-vulnerability-in-digilent-waveforms.html",
+  "affected": [
+   {
+    "product": "WaveForms",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "3.24.3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-12097",
+  "title": "Relative Path Traversal Vulnerability in NI System Web Server",
+  "published": "2025-12-04",
+  "score": 7.5,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/relative-path-traversal-vulnerability-in-ni-system-web-server.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "9.0.0",
+      "lessThanOrEqual": "12.*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-2629",
+  "title": "DLL Hijacking Vulnerability in NI LabVIEW When Loading NI Error Reporting",
+  "published": "2025-04-09",
+  "score": 7.3,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/dll-hijacking-vulnerability-in-ni-labview-when-loading-ni-error-reporting.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "22.3.4"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "223.3.5"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.2"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-2630",
+  "title": "DLL Hijacking Vulnerability in NI LabVIEW",
+  "published": "2025-04-09",
+  "score": 7.3,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/dll-hijacking-vulnerability-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "22.3.4"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.5"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.2"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-2631",
+  "title": "Out of Bounds Write Vulnerability in NI LabVIEW in InitCPUInformation()",
+  "published": "2025-04-09",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-write-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "22.3.4"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.5"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.2"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-2632",
+  "title": "Out of Bounds Write Vulnerability in NI LabVIEW reading CPU info from cache",
+  "published": "2025-04-09",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-write-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "22.3.4"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.5"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.2"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-2633",
+  "title": "Out of Bounds Read Vulnerability in NI LabVIEW when loading fonts",
+  "published": "2025-07-23",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-read-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.5"
+     },
+     {
+      "version": "23.0.0",
+      "lessThanOrEqual": "23.3.6"
+     },
+     {
+      "version": "24.0.0",
+      "lessThanOrEqual": "24.3.3"
+     },
+     {
+      "version": "25.0.0",
+      "lessThan": "25.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-2634",
+  "title": "Out of Bounds Read Vulnerability in NI LabVIEW when building font map",
+  "published": "2025-07-23",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/out-of-bounds-read-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.5"
+     },
+     {
+      "version": "23.0.0",
+      "lessThanOrEqual": "23.3.6"
+     },
+     {
+      "version": "24.0.0",
+      "lessThanOrEqual": "24.3.3"
+     },
+     {
+      "version": "25.0.0",
+      "lessThan": "25.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-30417",
+  "title": "Out of Bounds Write in Library!DecodeBase64() in NI Circuit Design Suite",
+  "published": "2025-05-15",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-ni-circuit-design-suite.html",
+  "affected": [
+   {
+    "product": "Circuit Design Suite",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "14.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-30418",
+  "title": "Out of Bounds Write in CheckPins() in NI Circuit Design Suite",
+  "published": "2025-05-15",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-ni-circuit-design-suite.html",
+  "affected": [
+   {
+    "product": "Circuit Design Suite",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "14.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-30419",
+  "title": "Out of Bounds Read in GetSymbolBorderRectSize() in NI Circuit Design Suite",
+  "published": "2025-05-15",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-ni-circuit-design-suite.html",
+  "affected": [
+   {
+    "product": "Circuit Design Suite",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "14.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-30420",
+  "title": "Out of Bounds Read in Bitmap::InternalDraw() in NI Circuit Design Suite",
+  "published": "2025-05-15",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-ni-circuit-design-suite.html",
+  "affected": [
+   {
+    "product": "Circuit Design Suite",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "14.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-30421",
+  "title": "Stack-based Buffer Overflow in DrObjectStorage::XML_Serialize() in NI Circuit Design Suite",
+  "published": "2025-05-15",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-ni-circuit-design-suite.html",
+  "affected": [
+   {
+    "product": "Circuit Design Suite",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "14.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-57774",
+  "title": "Out Of Bounds Write of invalid data when parsing a DSB file with Digilent DASYLab",
+  "published": "2025-09-02",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-57775",
+  "title": "Heap-based Buffer Overflow when parsing a DSB file with Digilent DASYLab",
+  "published": "2025-09-02",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-57776",
+  "title": "Out Of Bounds Write to invalid address when parsing a DSB file with Digilent DASYLab",
+  "published": "2025-09-02",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-57777",
+  "title": "Out Of Bounds Write in displ2.dll when parsing a DSB file with Digilent DASYLab",
+  "published": "2025-09-02",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-57778",
+  "title": "Out Of Bounds Write to invalid source address when parsing a DSB file with Digilent DASYLab",
+  "published": "2025-09-02",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-6033",
+  "title": "Memory Corruption issue in XML_Serialize() in NI Circuit Design Suite",
+  "published": "2025-09-30",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/improper-input-validation-causes-memory-corruption-vulnerabilities-in-circuit-design-suite.html",
+  "affected": [
+   {
+    "product": "Circuit Design Suite",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "14.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-6034",
+  "title": "Out of Bounds Read in DefaultFontOptions() in NI Circuit Design Suite",
+  "published": "2025-09-30",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/improper-input-validation-causes-memory-corruption-vulnerabilities-in-circuit-design-suite.html",
+  "affected": [
+   {
+    "product": "Circuit Design Suite",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "14.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-64461",
+  "title": "Out of Bounds Write in mgocre_SH_25_3!RevBL() in NI LabVIEW",
+  "published": "2025-12-18",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/multiple-memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.6"
+     },
+     {
+      "version": "23.1.0",
+      "lessThanOrEqual": "23.3.7"
+     },
+     {
+      "version": "24.1.0",
+      "lessThanOrEqual": "24.3.4"
+     },
+     {
+      "version": "25.1.0",
+      "lessThanOrEqual": "25.3.2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-64462",
+  "title": "Out-of-Bounds Read in LVResFile::RGetMemFileHandle() in NI LabVIEW",
+  "published": "2025-12-18",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/multiple-memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.6"
+     },
+     {
+      "version": "23.1.0",
+      "lessThanOrEqual": "23.3.7"
+     },
+     {
+      "version": "24.1.0",
+      "lessThanOrEqual": "24.3.4"
+     },
+     {
+      "version": "25.1.0",
+      "lessThanOrEqual": "25.3.2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-64463",
+  "title": "Out-of-Bounds Read in LVResource::DetachResource() in NI LabVIEW",
+  "published": "2025-12-18",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/multiple-memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.6"
+     },
+     {
+      "version": "23.1.0",
+      "lessThanOrEqual": "23.3.7"
+     },
+     {
+      "version": "24.1.0",
+      "lessThanOrEqual": "24.3.4"
+     },
+     {
+      "version": "25.1.0",
+      "lessThanOrEqual": "25.3.2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-64464",
+  "title": "Out-of-Bounds Read in lvre!VisaWriteFromFile() in NI LabVIEW",
+  "published": "2025-12-18",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/multiple-memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.6"
+     },
+     {
+      "version": "23.1.0",
+      "lessThanOrEqual": "23.3.7"
+     },
+     {
+      "version": "24.1.0",
+      "lessThanOrEqual": "24.3.4"
+     },
+     {
+      "version": "25.1.0",
+      "lessThanOrEqual": "25.3.2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-64465",
+  "title": "Out-of-Bounds Read in lvre!DataSizeTDR() in NI LabVIEW",
+  "published": "2025-12-18",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/multiple-memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.6"
+     },
+     {
+      "version": "23.1.0",
+      "lessThanOrEqual": "23.3.7"
+     },
+     {
+      "version": "24.1.0",
+      "lessThanOrEqual": "24.3.4"
+     },
+     {
+      "version": "25.1.0",
+      "lessThanOrEqual": "25.3.2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-64466",
+  "title": "Out-of-Bounds Read in lvre!ExecPostedProcRecPost() in NI LabVIEW",
+  "published": "2025-12-18",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/multiple-memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.6"
+     },
+     {
+      "version": "23.1.0",
+      "lessThanOrEqual": "23.3.7"
+     },
+     {
+      "version": "24.1.0",
+      "lessThanOrEqual": "24.3.4"
+     },
+     {
+      "version": "25.1.0",
+      "lessThanOrEqual": "25.3.2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-64467",
+  "title": "Out-of-Bounds Read in LVResFile::FindRsrcListEntry() in NI LabVIEW",
+  "published": "2025-12-18",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/multiple-memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.6"
+     },
+     {
+      "version": "23.1.0",
+      "lessThanOrEqual": "23.3.7"
+     },
+     {
+      "version": "24.1.0",
+      "lessThanOrEqual": "24.3.4"
+     },
+     {
+      "version": "25.1.0",
+      "lessThanOrEqual": "25.3.2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-64468",
+  "title": "Use-after-Free in sentry!sentry_span_set_data() in NI LabVIEW",
+  "published": "2025-12-18",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/multiple-memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.6"
+     },
+     {
+      "version": "23.1.0",
+      "lessThanOrEqual": "23.3.7"
+     },
+     {
+      "version": "24.1.0",
+      "lessThanOrEqual": "24.3.4"
+     },
+     {
+      "version": "25.1.0",
+      "lessThanOrEqual": "25.3.2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-64469",
+  "title": "Stack-based Buffer Overflow in LVResource::DetachResource() in NI LabVIEW",
+  "published": "2025-12-18",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/multiple-memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.6"
+     },
+     {
+      "version": "23.1.0",
+      "lessThanOrEqual": "23.3.7"
+     },
+     {
+      "version": "24.1.0",
+      "lessThanOrEqual": "24.3.4"
+     },
+     {
+      "version": "25.1.0",
+      "lessThanOrEqual": "25.3.2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-7361",
+  "title": "Code Injection Vulnerability in NI LabVIEW when using CIN nodes",
+  "published": "2025-07-29",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/code-injection-vulnerability-in-ni-labview-using-cin-nodes.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.5"
+     },
+     {
+      "version": "23.0.0",
+      "lessThanOrEqual": "23.3.6"
+     },
+     {
+      "version": "24.0.0",
+      "lessThanOrEqual": "24.3.3"
+     },
+     {
+      "version": "25.0.0",
+      "lessThan": "25.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-7848",
+  "title": "Missing input check in lvpict.cpp used in NI LabVIEW",
+  "published": "2025-07-29",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.5"
+     },
+     {
+      "version": "23.0.0",
+      "lessThanOrEqual": "23.3.6"
+     },
+     {
+      "version": "24.0.0",
+      "lessThanOrEqual": "24.3.3"
+     },
+     {
+      "version": "25.0.0",
+      "lessThan": "25.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-7849",
+  "title": "Memory Corruption Issue in NI LabVIEW due to improper error handling",
+  "published": "2025-07-29",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "22.3.5"
+     },
+     {
+      "version": "23.0.0",
+      "lessThanOrEqual": "23.3.6"
+     },
+     {
+      "version": "24.0.0",
+      "lessThanOrEqual": "24.3.3"
+     },
+     {
+      "version": "25.0.0",
+      "lessThan": "25.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-9188",
+  "title": "Deserialization of Untrusted Data when parsing a DSB file with Digilent DASYLab",
+  "published": "2025-09-02",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2025-9189",
+  "title": "Out Of Bounds Write when parsing a DSB file with Digilent DASYLab",
+  "published": "2025-09-02",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/memory-corruption-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   },
+   {
+    "product": "DASYLab",
+    "ranges": []
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-0954",
+  "title": "Out-Of-Bounds Write When Opening a Corrupt DSB File in Digilent DASYLab",
+  "published": "2026-03-13",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/out-of-bounds-write-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-0955",
+  "title": "Out-Of-Bounds Read When Opening a Corrupt File in Digilent DASYLab",
+  "published": "2026-03-13",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/out-of-bounds-read-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-0956",
+  "title": "Out-Of-Bounds Read in Digilent DASYLab",
+  "published": "2026-03-13",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/out-of-bounds-read-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-0957",
+  "title": "Out-Of-Bounds Write in Digilent DASYLab",
+  "published": "2026-03-13",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/out-of-bounds-write-vulnerabilities-in-digilent-dasylab.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "*"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-112711",
+  "title": "Local Privilege Escalation in NI-DAQmx Driver",
+  "published": "2026-12-16",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/local-privilege-escalation-in-ni-daqmx-driver.html",
+  "affected": [
+   {
+    "product": "NI-DAQmx",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.8.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-129920",
+  "title": "Heap-Based Buffer Overflow Vulnerability in NI grpc-sideband",
+  "published": "2026-12-14",
+  "score": 8.1,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/heap-based-buffer-overflow-vulnerability-in-ni-grpc-sideband.html",
+  "affected": [
+   {
+    "product": "grpc-device",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2.20.0"
+     }
+    ]
+   },
+   {
+    "product": "InstrumentStudio",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "27.0.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-16233",
+  "title": "Out-of-Bounds Write Vulnerability in NI LabVIEW when loading VI",
+  "published": "2026-08-25",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/memory-corruption-vulnerabilities-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.10"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.7"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.5"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-16234",
+  "title": "Out-of-Bounds Read Vulnerability in NI LabVIEW when loading VI",
+  "published": "2026-08-25",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/memory-corruption-vulnerabilities-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.10"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.7"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.5"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-18444",
+  "title": "Integer Conversion Vulnerability Resulting in an Out of Bounds Read in NI LabVIEW",
+  "published": "2026-08-25",
+  "score": 6.6,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/integer-conversion-vulnerability-resulting-in-an-out-of-bounds-read-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.10"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.7"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.5"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-18445",
+  "title": "Integer Overflow Vulnerability Resulting in an Out of Bounds Write in NI LabVIEW",
+  "published": "2026-08-25",
+  "score": 6.6,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/integer-overflow-vulnerability-resulting-in-an-out-of-bounds-write-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.10"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.7"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.5"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-18485",
+  "title": "Local Privilege Escalation in NI-PAL",
+  "published": "2026-08-05",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/local-privilege-escalation-in-ni-pal.html",
+  "affected": [
+   {
+    "product": "NI-PAL",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-19477",
+  "title": "Stack-based Buffer Overflow Vulnerability in Linux (uldaq)",
+  "published": "2026-09-17",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/stack-based-buffer-overflow-vulnerability-linux-uldaq.html",
+  "affected": [
+   {
+    "product": "Universal Library for Linux (uldaq)",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "1.2.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-32860",
+  "title": "Out-of-Bounds Write Vulnerability in NI LabVIEW when loading lvlib file",
+  "published": "2026-04-07",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/lv-project-library-file-parsing-memory-corruption-vulnerability-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.9"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.6"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.4"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-32861",
+  "title": "Out-of-Bounds Write Vulnerability in NI LabVIEW when loading lvclass file",
+  "published": "2026-04-07",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/lv-class-file-parsing-memory-corruption-vulnerability-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.9"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.6"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.4"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-32862",
+  "title": "Out-of-Bounds Write in ResFileFactory::InitResourceMgr()",
+  "published": "2026-04-07",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.9"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.6"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.4"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-32863",
+  "title": "Out-of-Bounds Read in sentry_transaction_context_set_operation()",
+  "published": "2026-04-07",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.9"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.6"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.4"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-32864",
+  "title": "Out-of-Bounds Read in mgcore_SH_25_3!aligned_free()",
+  "published": "2026-04-07",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/memory-corruption-vulnerabilities-in-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.9"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.6"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.4"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.1.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-4129",
+  "title": "Improper Access Controls in NI SystemLink",
+  "published": "2026-09-10",
+  "score": 8.1,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/improper-access-controls-in-ni-systemlink.html",
+  "affected": [
+   {
+    "product": "SystemLink",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "26.5.0"
+     }
+    ]
+   },
+   {
+    "product": "SystemLink Server",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "26.5.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-4130",
+  "title": "Storage of Sensitive Information in Cleartext in NI SystemLink",
+  "published": "2026-09-10",
+  "score": 7.1,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/storage-of-sensitive-information-in-cleartext-in-ni-systemlink.html",
+  "affected": [
+   {
+    "product": "SystemLink",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "26.5.0"
+     }
+    ]
+   },
+   {
+    "product": "SystemLink Server",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "26.5.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-48137",
+  "title": "Untrusted pointer dereference in NI grpc-device sideband streaming API",
+  "published": "2026-06-19",
+  "score": 9.1,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/multiple-vulnerabilities-in-ni-grpc-device-server.html",
+  "affected": [
+   {
+    "product": "grpc-device",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2.17.0"
+     }
+    ]
+   },
+   {
+    "product": "InstrumentStudio",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-48138",
+  "title": "Out-of-bounds read vulnerability in the NI grpc-device streaming API",
+  "published": "2026-06-19",
+  "score": 7.5,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/multiple-vulnerabilities-in-ni-grpc-device-server.html",
+  "affected": [
+   {
+    "product": "grpc-device",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2.17.0"
+     }
+    ]
+   },
+   {
+    "product": "InstrumentStudio",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-48139",
+  "title": "NULL pointer dereference vulnerability in NI grpc-device data moniker service",
+  "published": "2026-06-19",
+  "score": 7.5,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/multiple-vulnerabilities-in-ni-grpc-device-server.html",
+  "affected": [
+   {
+    "product": "grpc-device",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2.17.0"
+     }
+    ]
+   },
+   {
+    "product": "InstrumentStudio",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-48140",
+  "title": "Unchecked enum cast vulnerability in NI grpc-device in BeginSidebandStream",
+  "published": "2026-06-19",
+  "score": 6.5,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/multiple-vulnerabilities-in-ni-grpc-device-server.html",
+  "affected": [
+   {
+    "product": "grpc-device",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2.17.0"
+     }
+    ]
+   },
+   {
+    "product": "InstrumentStudio",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-48141",
+  "title": "Memory leak in NI grpc-device BeginSidebandStream",
+  "published": "2026-06-19",
+  "score": 5.3,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/multiple-vulnerabilities-in-ni-grpc-device-server.html",
+  "affected": [
+   {
+    "product": "grpc-device",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2.17.0"
+     }
+    ]
+   },
+   {
+    "product": "InstrumentStudio",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64195",
+  "title": "Out Of Bounds Write parsing a .DSB file in DASYLab due to lack of proper validation of user-supplied data",
+  "published": "2026-09-03",
+  "score": 7.8,
+  "url": "https://www.measx.com/en/service/productsecurity/security-updates-for-measx-software/159-securityupdates/1071-out-of-bounds-write-vulnerabilities-in-dasylab-2.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "2026.0.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64196",
+  "title": "Out Of Bounds Write when parsing a .DSB file in DASYLab due to improper validation of user-supplied data, resulting in a write past the end of an allocated heap",
+  "published": "2026-09-03",
+  "score": 7.8,
+  "url": "https://www.measx.com/en/service/productsecurity/security-updates-for-measx-software/159-securityupdates/1071-out-of-bounds-write-vulnerabilities-in-dasylab-2.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "2026.0.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64197",
+  "title": "Out Of Bounds Write when parsing a .DSB file in DASYLab due to improper validation of user-supplied data, resulting in a write past the end of an allocated data structure",
+  "published": "2026-09-03",
+  "score": 7.8,
+  "url": "https://www.measx.com/en/service/productsecurity/security-updates-for-measx-software/159-securityupdates/1071-out-of-bounds-write-vulnerabilities-in-dasylab-2.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "2026.0.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64198",
+  "title": "Out Of Bounds Read in file handling when parsing a .DSB file in DASYLab",
+  "published": "2026-09-03",
+  "score": 7.8,
+  "url": "https://www.measx.com/en/service/productsecurity/security-updates-for-measx-software/159-securityupdates/1070-out-of-bounds-read-vulnerabilities-in-dasylab-2.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "2026.0.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64199",
+  "title": "Out Of Bounds Read outside the bounds of an allocated data structure when parsing a .DSB file in DASYLab",
+  "published": "2026-09-03",
+  "score": 7.8,
+  "url": "https://www.measx.com/en/service/productsecurity/security-updates-for-measx-software/159-securityupdates/1070-out-of-bounds-read-vulnerabilities-in-dasylab-2.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "2026.0.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64200",
+  "title": "Out Of Bounds Read during string conversion when parsing a .DSB file in DASYLab",
+  "published": "2026-09-03",
+  "score": 7.8,
+  "url": "https://www.measx.com/en/service/productsecurity/security-updates-for-measx-software/159-securityupdates/1070-out-of-bounds-read-vulnerabilities-in-dasylab-2.html",
+  "affected": [
+   {
+    "product": "DASYLab",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "2026.0.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64201",
+  "title": "Out-of-Bounds Read Vulnerability in NI LabVIEW when loading VI",
+  "published": "2026-08-25",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/memory-corruption-vulnerabilities-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.10"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.7"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.5"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64202",
+  "title": "Out-of-Bounds Read Vulnerability in NI LabVIEW when loading VI",
+  "published": "2026-08-25",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/memory-corruption-vulnerabilities-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.10"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.7"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.5"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64203",
+  "title": "Out-of-Bounds Read Vulnerability in NI LabVIEW when loading VI",
+  "published": "2026-08-25",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/memory-corruption-vulnerabilities-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.10"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.7"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.5"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-64204",
+  "title": "Out-of-Bounds Write Vulnerability in NI LabVIEW when loading VI",
+  "published": "2026-08-25",
+  "score": 7.8,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/memory-corruption-vulnerabilities-ni-labview.html",
+  "affected": [
+   {
+    "product": "LabVIEW",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThan": "23.0.0"
+     },
+     {
+      "version": "23.1.0",
+      "lessThan": "23.3.10"
+     },
+     {
+      "version": "24.1.0",
+      "lessThan": "24.3.7"
+     },
+     {
+      "version": "25.1.0",
+      "lessThan": "25.3.5"
+     },
+     {
+      "version": "26.1.0",
+      "lessThan": "26.3.1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-8035",
+  "title": "NULL pointer dereference in NI-PAL",
+  "published": "2026-06-02",
+  "score": 7.1,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/invalid-input-validation-vulnerabilities-in-ni-pal.html",
+  "affected": [
+   {
+    "product": "NI-PAL",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-8036",
+  "title": "Local privilege escalation in NI-PAL",
+  "published": "2026-06-02",
+  "score": 7.1,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/invalid-input-validation-vulnerabilities-in-ni-pal.html",
+  "affected": [
+   {
+    "product": "NI-PAL",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-9051",
+  "title": "Authentication Bypass Vulnerability in NI SystemLink Enterprise",
+  "published": "2026-05-29",
+  "score": 9.1,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/authentication-bypass-vulnerability-in-ni-systemlink-enterprise.html",
+  "affected": [
+   {
+    "product": "SystemLink Enterprise",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2026-04"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-9142",
+  "title": "Insecure Default Credentials vulnerability in NI grpc-device when TLS configuration is not present",
+  "published": "2026-06-19",
+  "score": 9.1,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/multiple-vulnerabilities-in-ni-grpc-device-server.html",
+  "affected": [
+   {
+    "product": "grpc-device",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2.17.0"
+     }
+    ]
+   },
+   {
+    "product": "InstrumentStudio",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.0"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "CVE-2026-9143",
+  "title": "Incorrect Conversion between Numeric Types in NI grpc-device due to missing range checks in CodeGen",
+  "published": "2026-06-19",
+  "score": 3.7,
+  "url": "https://www.ni.com/en/support/security/available-critical-and-security-updates-for-ni-software/2026/multiple-vulnerabilities-in-ni-grpc-device-server.html",
+  "affected": [
+   {
+    "product": "grpc-device",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "2.17.0"
+     }
+    ]
+   },
+   {
+    "product": "InstrumentStudio",
+    "ranges": [
+     {
+      "version": "0",
+      "lessThanOrEqual": "26.3.0"
+     }
+    ]
+   }
+  ]
+ }
+]

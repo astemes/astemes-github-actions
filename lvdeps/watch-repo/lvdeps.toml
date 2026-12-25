@@ -1,0 +1,9 @@
+# Repositories the weekly check leaves out, as "owner/name".
+skip = []
+
+# A known problem that does not matter here. It is reported again after the date.
+# [[accept]]
+# id = "LVSA-2026-0001"
+# repository = "owner/name"   # leave out to accept it everywhere
+# reason = "Only used to unpack our own files"
+# until = 2027-06-30
