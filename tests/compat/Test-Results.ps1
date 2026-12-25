@@ -28,7 +28,8 @@ foreach ($name in $expected.Keys) {
 $calls = @(Get-Content $env:FAKE_CLI_LOG | ForEach-Object {
   $call = $_ | ConvertFrom-Json
   $line = (@($call.tool) + @($call.args | ForEach-Object { if ($_ -match '\s' -or $_ -eq '') { "`"$_`"" } else { $_ } })) -join ' '
-  $line.Replace($env:GITHUB_WORKSPACE, '<workspace>').Replace($env:RUNNER_TEMP, '<temp>').Replace("${env:ProgramFiles(x86)}", '<programs>')
+  $line.Replace($env:GITHUB_WORKSPACE, '<workspace>').Replace($env:RUNNER_TEMP, '<temp>').Replace("${env:ProgramFiles(x86)}", '<programs>') -replace
+    '-\d{8}-\d{6}-\d{3}\.log', '-<time>.log'
 })
 Write-Host "Calls made:"
 $calls | ForEach-Object { Write-Host $_ }

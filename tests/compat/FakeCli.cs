@@ -38,6 +38,14 @@ static class FakeCli
         if (Env("FAKE_LUNIT_REPORT") != "") File.Copy(Env("FAKE_LUNIT_REPORT"), path, true);
     }
 
+    // lvci checks that a reported file exists.
+    static void Build(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        File.WriteAllText(path, "");
+        Console.WriteLine(path);
+    }
+
     static int Main(string[] args)
     {
         var tool = Path.GetFileNameWithoutExtension(Environment.GetCommandLineArgs()[0]);
@@ -77,10 +85,10 @@ static class FakeCli
                 break;
             case "ExecuteBuildSpec":
             case "ExecuteVersionedBuildSpec":
-                Console.WriteLine("C:\\fake build\\" + Option(args, "-BuildSpecName") + ".nipkg");
+                Build("C:\\fake build\\" + Option(args, "-BuildSpecName") + ".nipkg");
                 break;
             case "BuildVIP":
-                Console.WriteLine("C:\\fake\\fake_package-" + Option(args, "-Version") + ".vip");
+                Build("C:\\fake\\fake_package-" + Option(args, "-Version") + ".vip");
                 break;
             case "RunVIAnalyzer":
                 File.WriteAllText(Option(args, "-ReportPath"), string.Join("\r\n", new[] {

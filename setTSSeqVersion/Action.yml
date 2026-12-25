@@ -11,20 +11,9 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - id: exec-buildspec
-      run: |
-        $args = @(
-          "-OperationName setTSSeqVersion"
-          "-Path `"${{ github.workspace }}\${{ inputs.path }}`""
-          "-Version ${{ inputs.version }}"
-          "-LabVIEWPath `"$env:LabVIEWPath`""
-          "-PortNumber `"$env:LabVIEWPort`""
-          "-LogToConsole true"
-        )
-
-        $cmd = "LabVIEWCLI " + ($args -join " ")
-        Write-Host "Running: $cmd"
-        $output = Invoke-Expression $cmd
-        Write-Host "LabVIEWCLI output:"
-        Write-Host $output
+    - run: |
+        & "${{ github.action_path }}\..\lvci\lvci.ps1" run `
+          -Operation setTSSeqVersion `
+          -OperationArguments '-Path', "${{ github.workspace }}\${{ inputs.path }}", '-Version', "${{ inputs.version }}" `
+          -Headless never
       shell: powershell

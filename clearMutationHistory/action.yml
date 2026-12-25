@@ -10,12 +10,8 @@ runs:
   using: "composite"
   steps:
     - run: |
-        LabVIEWCLI `
-          -OperationName ClearMutationHistory `
-          -Folder "$env:GITHUB_WORKSPACE\${{ inputs.directory }}" `
-          -LabVIEWPath "$env:LabVIEWPath" `
-          -PortNumber "$env:LabVIEWPort" `
-          -LogToConsole true `
-          -Verbosity Minimal `
-          -Headless
+        & "${{ github.action_path }}\..\lvci\lvci.ps1" run `
+          -Operation ClearMutationHistory `
+          -OperationArguments '-Folder', "$env:GITHUB_WORKSPACE\${{ inputs.directory }}" `
+          -Verbosity Minimal
       shell: powershell
