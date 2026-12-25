@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="LUnit" tests="3" failures="0" errors="0">
+  <testsuite name="Math Test.lvclass" tests="3" failures="0" errors="0">
+    <testcase name="Test Add.vi" classname="Math Test" time="0.01"/>
+    <testcase name="Test Subtract.vi" classname="Math Test" time="0.01"/>
+    <testcase name="Test Divide.vi" classname="Math Test" time="0.01"><skipped/></testcase>
+  </testsuite>
+</testsuites>

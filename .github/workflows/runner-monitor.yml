@@ -1,0 +1,67 @@
+# Opens an issue when a self-hosted runner of the organization is offline, and closes it when all
+# runners are back. An offline runner is otherwise silent: jobs wait 24 hours and are then cancelled.
+#
+# This repository is public, so nothing here may print a runner's name: it could name a customer.
+#
+# Needs a GitHub App with the organization permission "Self-hosted runners: read", in the secrets
+# APP_ID and APP_PRIVATE_KEY. Until those exist the check is skipped.
+name: Runner monitor
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+concurrency:
+  group: runner-monitor
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_ID: ${{ secrets.APP_ID }}
+    steps:
+      - name: Skip if not set up
+        if: env.APP_ID == ''
+        run: echo "::notice::Not set up yet, the secrets APP_ID and APP_PRIVATE_KEY are missing."
+      - name: Get a token that may list runners
+        id: app-token
+        if: env.APP_ID != ''
+        continue-on-error: true   # without the permission this would send a failure mail every hour
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-organization-self-hosted-runners: read
+      - name: Warn if the app may not list runners
+        if: env.APP_ID != '' && steps.app-token.outcome == 'failure'
+        run: echo "::warning::Runners are not monitored. The app needs the organization permission 'Self-hosted runners' (read)."
+      - name: Check the runners
+        if: steps.app-token.outputs.token != ''
+        env:
+          RUNNER_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          count() {
+            GH_TOKEN=$RUNNER_TOKEN gh api "orgs/$GITHUB_REPOSITORY_OWNER/actions/runners?per_page=100" --jq "$1"
+          }
+          offline='[.runners[] | select(.status != "online")] | length'
+          total=$(count '.total_count')
+          down=$(count "$offline")
+          if [ "$down" -gt 0 ]; then
+            echo "$down of $total runners offline, checking again in 10 minutes in case of a restart"
+            sleep 600
+            down=$(count "$offline")
+          fi
+          echo "$down of $total runners offline"
+
+          title='A CI runner is offline'
+          issue=$(gh issue list --state open --author 'app/github-actions' --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ "$down" -gt 0 ] && [ -z "$issue" ]; then
+            gh issue create --title "$title" --assignee antsundq --body \
+              "$down of $total runners do not answer. Jobs for them wait up to 24 hours and are then cancelled. See the [runner list](https://github.com/organizations/$GITHUB_REPOSITORY_OWNER/settings/actions/runners). This issue closes by itself when all runners are back."
+          elif [ "$down" -eq 0 ] && [ -n "$issue" ]; then
+            gh issue close "$issue" --comment 'All runners are online again.'
+          fi
