@@ -1,0 +1,50 @@
+# Shows what changed in the VIs of a pull request or push. See vidiff/README.md for how to call it.
+name: VI diff
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: 'Only compare files in this folder'
+        type: string
+        default: ''
+      image:
+        description: 'LabVIEW container image, LabVIEW 2026 Q1 or later on Linux'
+        type: string
+        default: 'nationalinstruments/labview:2026q3-linux'
+      retention-days:
+        description: 'Days to keep the report with the run'
+        type: number
+        default: 30
+      pages:
+        description: 'auto or false, see the action'
+        type: string
+        default: 'auto'
+jobs:
+  diff:
+    name: Compare VIs
+    # Always a new GitHub-hosted machine, so this is safe for outside pull requests too.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: vidiff-${{ github.repository }}-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          filter: 'blob:none'   # all commits, but only the files that are needed
+      - name: Checkout Tools
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: ./.github/actions
+      - name: Compare
+        uses: ./.github/actions/vidiff
+        with:
+          path: ${{ inputs.path }}
+          image: ${{ inputs.image }}
+          retention-days: ${{ inputs.retention-days }}
+          pages: ${{ inputs.pages }}
