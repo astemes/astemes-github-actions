@@ -1,0 +1,20 @@
+name: lvci tests
+on:
+  pull_request:
+    paths: ['lvci/**', '.github/workflows/lvci-tests.yml']
+  push:
+    branches: [main]
+    paths: ['lvci/**', '.github/workflows/lvci-tests.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test in Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          Import-Module Pester -MinimumVersion 5.0
+          Invoke-Pester lvci/tests -CI -Output Detailed
