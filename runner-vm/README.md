@@ -7,7 +7,15 @@ Each customer has a private repo named `<customer>-ci-runner` that describes the
 
 You need a Windows computer with Hyper-V, about 60 GB of free disk and 8 GB of free memory, and a Windows 11 ISO.
 [Microsoft's Enterprise evaluation](https://www.microsoft.com/en-us/evalcenter/download-windows-11-enterprise) works for 90 days.
-In PowerShell as administrator, in this folder:
+
+On Windows 11 Pro, turn on both Hyper-V features and restart. The first command does not always include the second:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -All -NoRestart -FeatureName Microsoft-Hyper-V
+Enable-WindowsOptionalFeature -Online -NoRestart -FeatureName Microsoft-Hyper-V-Management-PowerShell
+```
+
+Then, in PowerShell as administrator, in this folder:
 
 ```powershell
 Set-ExecutionPolicy Bypass -Scope Process

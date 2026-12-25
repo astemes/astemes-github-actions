@@ -418,8 +418,17 @@ function Add-GuestFile {
 # ---------------------------------------------------------------- machine ----
 
 function Initialize-CiHost {
+    if (-not (Get-Service vmms -ErrorAction SilentlyContinue)) {
+        throw 'Hyper-V is not installed on this computer. See "First trial" in README.md.'
+    }
     if (-not (Get-Command New-VM -ErrorAction SilentlyContinue)) {
-        throw 'Hyper-V and its PowerShell module are not installed on this computer.'
+        # A separate Windows feature, which can be off while Hyper-V itself is on.
+        $fix = if (Get-Command Install-WindowsFeature -ErrorAction SilentlyContinue) {
+            'Install-WindowsFeature Hyper-V-PowerShell'
+        } else {
+            'Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-Management-PowerShell'
+        }
+        throw "Hyper-V is on, but its PowerShell module is not. Run this, then open a new PowerShell window: $fix"
     }
     foreach ($folder in 'base', 'downloads', 'secrets', 'vms', 'logs') {
         [void](New-Item -ItemType Directory -Force (Get-CiPath $folder))
