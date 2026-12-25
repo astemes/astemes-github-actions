@@ -43,4 +43,4 @@ Failed tests are shown on the release but do not stop it. A failed build does.
 
 Repositories created before the reusable workflows call the actions at `@main`, so `main` must always work for them.
 The workflow [Compatibility](.github/workflows/compatibility.yml) checks this on every push.
-`v1` marks the latest tested release of the same code.
+`v1` marks the latest commit on `main` that passed it. The workflow [Move v1](.github/workflows/move-v1.yml) moves the tag, and can also move it back.
