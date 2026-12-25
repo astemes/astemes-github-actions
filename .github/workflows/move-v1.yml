@@ -1,0 +1,42 @@
+# Points the tag v1 at the latest commit on main that passed the compatibility test.
+# To roll the new repositories back, run it by hand with an older commit. The next merge moves v1 on again.
+name: Move v1
+on:
+  workflow_run:
+    workflows: [Compatibility]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Full SHA of the commit that v1 should point at'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: move-v1
+jobs:
+  move:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.commit || github.event.workflow_run.head_sha }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          if ! gh api "$api/git/ref/tags/v1" --silent 2>/dev/null; then
+            gh api "$api/git/refs" -f ref=refs/tags/v1 -f sha="$SHA" --silent
+            echo "Created v1 at $SHA"
+            exit
+          fi
+          # Test runs can finish out of order, so an automatic run only moves the tag forward.
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ] && [ "$(gh api "$api/compare/v1...$SHA" --jq .status)" != ahead ]; then
+            echo "v1 is already at $SHA or later"
+            exit
+          fi
+          gh api -X PATCH "$api/git/refs/tags/v1" -f sha="$SHA" -F force=true --silent
+          echo "Moved v1 to $SHA"
