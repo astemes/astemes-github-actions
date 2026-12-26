@@ -39,7 +39,7 @@ runs:
           & "${{ github.action_path }}\..\lvci\lvci.ps1" test `
             -Path "${{ inputs.path || inputs.project-path }}" `
             -ReportPath "${{ inputs.working-directory }}\${{ inputs.log-dir-path }}\LabVIEWCLI_LUnit.xml" `
-            -Verbosity Minimal
+            -Verbosity Default
         shell: powershell
       # Shows the result on the releases made from this commit. Only warns if that is not possible.
       - name: Record unit test result
