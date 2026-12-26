@@ -20,6 +20,8 @@ artifact = os.environ.get("FAKE_ARTIFACT", "")
 log = value("-LogFilePath")
 with open(log, "w") as f:
     f.write("fake log line\n")
+    if mode in ("hang", "fail"):
+        f.writelines(f"test {i} done\n" for i in range(1, 101))
 print("LabVIEWCLI started logging in file: ", log, flush=True)
 
 if mode == "hang":
