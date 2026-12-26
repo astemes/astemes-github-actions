@@ -1,6 +1,7 @@
 """Tests of everything around LabVIEW. The workflow vidiff-tests.yml also compares real VIs."""
 import base64
 import datetime
+import io
 import json
 import os
 import pathlib
@@ -11,19 +12,88 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "vidiff"))
+import numpy
+from PIL import Image
+
 import pages
+import pictures
 import report
 import vidiff
 
-PNG = b"\x89PNG not really"
 COMPARISON = """<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
 <report><detailInfo><comparedVIs path1="a" path2="b">
 <fpChanges/><bdChanges>
 {changes}
 <cosmChanges detailDesc="changed from (1,2) to (3,4)" diffType="moved" objLabel="" objType="Case Structure"/>
 </bdChanges><attrChanges/></comparedVIs></detailInfo></report>"""
-CHANGE = ('<funcChanges detailDesc="added at (374,119)" diffType="added" imagePath1="comparison_files/1.png" '
-          'imagePath2="../secret.png" objLabel="{label}" objType="SubVI"/>')
+
+
+def change(kind, label="Sum.vi", type_="SubVI", ids="1_0_0_7", detail="added at (374,119)"):
+    return (f'<funcChanges detailDesc="{detail}" diffType="{kind}" imagePath1="comparison_files/{ids}_1.png" '
+            f'imagePath2="comparison_files/{ids}_2.png" objLabel="{label}" objType="{type_}"/>')
+
+
+def diagram(seed=1, width=1600, height=900):
+    """A picture with boxes in irregular places, like a block diagram."""
+    random = numpy.random.default_rng(seed)
+    pixels = numpy.full((height, width, 3), 255, numpy.int16)
+    for _ in range(80):
+        x, y = random.integers(30, width - 90), random.integers(30, height - 70)
+        pixels[y:y + random.integers(10, 40), x:x + random.integers(10, 60)] = random.integers(0, 200, 3)
+    return pixels
+
+
+def window(whole, x, y, box=None, kind="added", width=800, height=500):
+    """What LabVIEW writes for one change: a faded part with a frame around the object at box."""
+    part = whole[y:y + height, x:x + width]
+    result = 255 - ((255 - part) * pictures.FADED).astype(numpy.int16)
+    if box:
+        left, top, right, bottom = box[0] - x, box[1] - y, box[2] - x, box[3] - y
+        result[top - 6:bottom + 6, left - 6:right + 6] = pictures.FRAMES[kind]
+        result[top - 3:bottom + 3, left - 3:right + 3] = 255
+        result[top:bottom, left:right] = part[top:bottom, left:right]
+    return result
+
+
+class Pictures(unittest.TestCase):
+    BOX = (700, 400, 760, 430)
+
+    def setUp(self):
+        self.before = diagram()
+        self.before[380:450, 680:780] = 255
+        self.after = self.before.copy()
+        self.after[400:430, 700:760] = (90, 20, 150)
+        self.after[405:420, 710:730] = (250, 220, 10)
+
+    def test_a_mark_is_put_on_the_whole_diagram(self):
+        pairs, numbers = pictures.combine([self.before, self.after], [
+            [window(self.before, 300, 200), window(self.after, 300, 200, self.BOX)]])
+        self.assertEqual((len(pairs), numbers), (1, [1]))
+        before, after = pairs[0]["pictures"]
+        self.assertEqual(before["marks"], [])
+        (number, kind, box), = after["marks"]
+        self.assertEqual((number, kind), (1, "added"))
+        trimmed, (expected,) = pictures.trim(self.after, [self.BOX])
+        self.assertTrue(all(abs(found - wanted) <= 6 for found, wanted in zip(box, expected)))
+        # Only a part is shown, and it is the same place on both sides.
+        self.assertTrue(pairs[0]["cut"])
+        self.assertTrue(all(abs(one - other) <= 60 for one, other in zip(before["part"][:2], after["part"][:2])))
+
+    def test_a_change_in_a_hidden_case_gets_its_own_view(self):
+        hidden_before, hidden_after = self.before.copy(), self.after.copy()
+        for hidden in (hidden_before, hidden_after):
+            hidden[250:380, 500:950] = diagram(5, 450, 130)
+            hidden[450:600, 500:950] = diagram(6, 450, 150)
+        shown = self.before.copy()
+        shown[250:600, 500:950] = diagram(9, 450, 350)
+        pairs, numbers = pictures.combine([shown, shown], [
+            [window(hidden_before, 300, 200), window(hidden_after, 300, 200, self.BOX)]])
+        self.assertEqual((len(pairs), numbers), (1, [1]))
+        self.assertEqual([side["width"] <= 800 + 4 * pictures.BORDER for side in pairs[0]["pictures"]], [True, True])
+
+    def test_colours_are_kept(self):
+        picture = Image.open(io.BytesIO(base64.b64decode(pictures.encode(self.after))))
+        self.assertTrue((numpy.asarray(picture.convert("RGB")) == self.after).all())
 
 
 class Folder(unittest.TestCase):
@@ -38,24 +108,46 @@ class Folder(unittest.TestCase):
 
 
 class ReadingLabVIEW(Folder):
-    def comparison(self, text, encoding="utf-8"):
+    def comparison(self, *changes, encoding="utf-8"):
         out = self.folder / "out"
         (out / "comparison_files").mkdir(parents=True)
-        (out / "comparison_files" / "1.png").write_bytes(PNG)
-        (self.folder / "secret.png").write_bytes(PNG)
-        (out / "comparison.xml").write_bytes(text.encode(encoding))
+        for side in (1, 2):
+            Image.fromarray(diagram().astype(numpy.uint8)).save(out / "comparison_files" / f"bd_{side}.png")
+        (out / "comparison.xml").write_bytes(COMPARISON.format(changes="".join(changes)).encode(encoding))
         return report.read_comparison(out / "comparison.xml")
 
-    def test_changes_and_pictures(self):
-        result = self.comparison(COMPARISON.format(changes=CHANGE.format(label="Sum.vi")))
-        self.assertEqual(result["changes"][0]["text"], "SubVI “Sum.vi” added at (374,119)")
-        # A picture outside the folder of the report is never read.
-        self.assertEqual(result["changes"][0]["images"], [base64.b64encode(PNG).decode(), None])
-        self.assertEqual(result["cosmetic"][0]["texts"], ["Case Structure moved changed from (1,2) to (3,4)"])
+    def note(self, result):
+        return report.note({"path": "x.vi", "old_path": "x.vi", "status": "modified", "result": result})
+
+    def test_one_line_per_object(self):
+        name = change("data type name", "a", "String Constant", "1_0_5_6", 'changed from &quot;b&quot; to &quot;a&quot;')
+        value = change("data value", "a", "String Constant", "2_0_5_6", 'changed from "x" to "y"'.replace('"', "&quot;"))
+        result = self.comparison(name, value, change("added", "My.lvlib:Sum.vi"), change("added", "", "Tunnel", "3_0_0_9"))
+        area, = result["areas"]
+        self.assertEqual([(item["action"], item["name"], item["details"]) for item in area["changes"]],
+                         [("changed", "a", '"x" → "y"'.replace('"', "")), ("added", "Sum.vi", "")])
+        self.assertTrue(area["wiring"])
+        self.assertEqual(len(area["pairs"]), 1)
+        self.assertEqual(self.note(result), "added: Sum.vi; changed: a")
+
+    def test_only_wiring(self):
+        result = self.comparison(change("wiring changes", "", ""))
+        self.assertEqual(self.note(result), "wiring only, no node added, deleted or changed")
+
+    def test_appearance_is_kept_apart(self):
+        result = self.comparison(change("description", "Path"), change("description", "Path"), change("color", "Path"))
+        self.assertEqual(result["areas"], [])
+        self.assertEqual(self.note(result), "block diagram: 1 object moved or resized, description of Path, color of Path")
 
     def test_text_in_the_windows_code_page(self):
-        result = self.comparison(COMPARISON.format(changes=CHANGE.format(label="Lämpötila\x01&#2;")), "cp1252")
-        self.assertIn("“Lämpötila”", result["changes"][0]["text"])
+        result = self.comparison(change("added", "Lämpötila\x01&#2;"), encoding="cp1252")
+        self.assertEqual(result["areas"][0]["changes"][0]["name"], "Lämpötila")
+
+    def test_a_picture_outside_the_report_is_never_read(self):
+        Image.new("RGB", (9, 9)).save(self.folder / "secret.png")
+        (self.folder / "out").mkdir()
+        self.assertIsNone(report.read_picture(self.folder / "out", "../secret.png"))
+        self.assertIsNotNone(report.read_picture(self.folder, "secret.png"))
 
     def test_print(self):
         path = self.folder / "print.html"
@@ -81,7 +173,11 @@ class Rendering(unittest.TestCase):
         return {**file, "result": result} if result else file
 
     def test_text_from_the_repository_is_escaped(self):
-        files = [self.file("a|`<script>@x.vi", changes=[], cosmetic=[]),
+        evil = {"number": 1, "action": "added", "name": "<script>", "type": "<script>", "details": "<script>"}
+        files = [self.file("a|`<script>@x.vi", properties=["<script>"], icon=False,
+                           minor=[{"name": "Front panel", "moved": 0, "appearance": {"<script>": ["<script>"]}, "pair": None}],
+                           areas=[{"name": "Block diagram", "wiring": True, "changes": [evil],
+                                   "pairs": [pictures.pair([diagram(), None])]}]),
                  self.file("b.vi", error="<script>"), self.file("c.lvclass"),
                  self.file("d.vi", "added", description="<script>", prints={"Front Panel": ["QUJD"]})]
         page = report.render(files, self.INFO)
@@ -95,6 +191,7 @@ class Rendering(unittest.TestCase):
     def test_nothing_is_linked(self):
         page = report.render([self.file("d.vi", "added", description="", prints={"Front Panel": ["QUJD"]})], self.INFO)
         self.assertNotRegex(page, r'(src|href)="(?!data:image/png|#)')
+        self.assertNotIn("<script", page)
 
     def test_size_limit(self):
         page = report.Page()
@@ -131,6 +228,18 @@ class Commits(Folder):
 
     def test_push(self):
         self.assertEqual(self.compare({"before": self.second}, head=self.feature), (self.second, self.feature))
+
+    def test_merged_pull_request_is_not_compared_again(self):
+        def merge(committer, target):
+            self.git("checkout", "--quiet", "--detach", target)
+            self.git("-c", f"user.name={committer}", "merge", "--quiet", "--no-ff", self.feature,
+                     "--message", "Merge pull request #1 from x/feature")
+            return self.git("rev-parse", "HEAD")
+        self.assertFalse(vidiff.repeats_pull_request(self.folder, self.second, self.feature))
+        self.assertFalse(vidiff.repeats_pull_request(self.folder, self.first, merge("t", self.first)))
+        # main has changes that the pull request did not have
+        self.assertFalse(vidiff.repeats_pull_request(self.folder, self.main, merge("GitHub", self.main)))
+        self.assertTrue(vidiff.repeats_pull_request(self.folder, self.first, merge("GitHub", self.first)))
 
     def test_first_push_of_a_branch(self):
         event = {"before": "0" * 40, "repository": {"default_branch": "main"}}
