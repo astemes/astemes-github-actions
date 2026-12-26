@@ -345,8 +345,15 @@ function Complete-Result {
         return
     }
     if (Test-Path -LiteralPath $Result.logPath) {
-        Write-Host "Last lines of $($Result.logPath):"
-        Get-Content -LiteralPath $Result.logPath -Tail 40 | ForEach-Object { Write-Host "  $_" }
+        if ($Result.timedOut) {
+            # LabVIEWCLI shows its log only when the operation is done, so nothing of it has been printed yet.
+            Write-Host "Log file $($Result.logPath):"
+            $log = Get-Content -LiteralPath $Result.logPath
+        } else {
+            Write-Host "Last lines of $($Result.logPath):"
+            $log = Get-Content -LiteralPath $Result.logPath -Tail 40
+        }
+        $log | ForEach-Object { Write-Host "  $_" }
     }
     Write-CIMessage $(if ($WarnOnly) { 'warning' } else { 'error' }) $Result.error
 }

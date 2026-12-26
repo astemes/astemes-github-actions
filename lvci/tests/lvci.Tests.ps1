@@ -135,7 +135,9 @@ Describe 'lvci' {
             $run.ExitCode | Should -Be 124 -Because $run.Text
             $run.Result.timedOut | Should -BeTrue
             $run.Text | Should -Match 'did not finish within'
+            # The whole log, from the first line to the last.
             $run.Text | Should -Match 'fake log line'
+            $run.Text | Should -Match 'test 100 done'
             $child = Get-Content "$env:FAKE_ARGS.pid"
             # In a Linux container a killed process can stay listed, using no memory.
             Get-Process -Id $child -ErrorAction SilentlyContinue |
@@ -147,12 +149,13 @@ Describe 'lvci' {
             $run.ExitCode | Should -Be 0 -Because $run.Text
             $run.Result.durationSeconds | Should -BeLessThan 10
         }
-        It 'keeps the exit code of LabVIEWCLI and shows its log' {
+        It 'keeps the exit code of LabVIEWCLI and shows the end of its log' {
             $env:FAKE_MODE = 'fail'
             $run = Invoke-Lvci run -Operation RunVIAnalyzer
             $run.ExitCode | Should -Be 3
             $run.Text | Should -Match '::error title=lvci::RunVIAnalyzer failed with exit code 3'
-            $run.Text | Should -Match 'fake log line'
+            $run.Text | Should -Match 'test 100 done'
+            $run.Text | Should -Not -Match 'fake log line'
         }
         It 'accepts an exit code that is listed as success, and passes it on' {
             $env:FAKE_MODE = 'fail'
