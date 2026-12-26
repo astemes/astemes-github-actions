@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - run: python3 -m pip install --quiet mkdocs==1.6.1
+      - run: python3 -m pip install --quiet mkdocs==1.6.1 --requirement vidiff/requirements.txt
       - run: python3 -m unittest discover --start-directory vidiff/tests --verbose
   labview:
     name: LUnit commit in LabVIEW

@@ -1,15 +1,20 @@
 """Reads what LabVIEW writes about a VI, and renders the HTML report and its Markdown summary."""
-import base64
 import html
 import pathlib
 import re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
+import pictures
+
 PROJECT_TYPES = {".lvproj", ".lvclass", ".lvlib", ".xctl"}
-AREAS = (("Front panel", "fpChanges/funcChanges", "fpChanges/cosmChanges", "fp"),
-         ("Block diagram", "bdChanges/funcChanges", "bdChanges/cosmChanges", "bd"))
-MAX_IMAGE_PAIRS = 40           # per VI
+AREAS = (("Block diagram", "bdChanges", "bd"), ("Front panel", "fpChanges", "fp"))
+# What LabVIEW calls a functional change, but does not change what the VI does.
+APPEARANCE = {"description", "tip strip", "color", "foreground color", "background color", "text color",
+              "text justification", "font name", "font style", "font size", "skip this control when tabbing",
+              "data selection", "dropping allowed", "show/hide", "auto grow enable/disable", "visible case"}
+# These come with a structure or a wire that is listed or marked itself.
+EDGES = {"Tunnel", "Loop Tunnel", "Shift Register", "Case Selector", "Loop Iteration", "Loop Count"}
 MAX_EMBEDDED = 40_000_000      # characters of image data in the whole report
 MAX_TEXT_LINES = 150
 
@@ -27,43 +32,93 @@ def read_text(path):
         return data.decode("cp1252", "replace")
 
 
-def read_image(folder, name):
-    path = (folder / name).resolve() if name else None
-    if path and path.is_relative_to(folder.resolve()) and path.is_file():
-        return base64.b64encode(path.read_bytes()).decode("ascii")
-    return None
-
-
 def read_comparison(path):
     text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]|&#(?:[0-8]|1[124-9]|2\d|3[01]);", "", read_text(path))
     root = ET.fromstring(re.sub(r"^\s*<\?xml[^>]*\?>", "", text))
     compared = root.find("./detailInfo/comparedVIs")
     if compared is None:
         raise ValueError("LabVIEW wrote a report without a comparison")
-    changes, cosmetic = [], []
-    for area, functional, minor, overview in AREAS:
-        found = compared.findall(functional)
-        for change in found:
-            changes.append({"area": area, "text": describe(change),
-                            "images": [read_image(path.parent, change.get(f"imagePath{side}")) for side in (1, 2)]})
-        moved = [describe(change) for change in compared.findall(minor)]
-        if moved:
-            images = None
-            if not found:
-                images = [read_image(path.parent / "comparison_files", f"{overview}_{side}.png") for side in (1, 2)]
-            cosmetic.append({"area": area, "texts": moved, "images": images})
-    for change in compared.findall("attrChanges/attrChange"):
-        changes.append({"area": "VI properties", "text": describe(change), "images": [None, None]})
-    return {"changes": changes, "cosmetic": cosmetic}
+    folder, areas, minor = path.parent, [], []
+    for name, tag, overview in AREAS:
+        objects, wiring, appearance = {}, False, {}
+        for change in compared.findall(f"{tag}/funcChanges"):
+            kind = (change.get("diffType") or "change").strip()
+            if kind == "wiring changes":
+                wiring = True
+            elif kind in APPEARANCE or (tag == "fpChanges" and not change.get("objType")):
+                appearance.setdefault(kind, []).append(object_name(change))
+            elif change.get("objType") in EDGES and kind in ("added", "deleted"):
+                wiring = True
+            else:
+                # LabVIEW lists one object several times, once for each thing that changed.
+                objects.setdefault(object_key(change), []).append(change)
+        moved = 0
+        for change in compared.findall(f"{tag}/cosmChanges"):
+            kind = (change.get("diffType") or "").strip()
+            if kind in ("moved", "resized", "moved/resized"):
+                moved += 1
+            elif not kind.startswith("front/back order"):
+                appearance.setdefault(kind, []).append(object_name(change))
+        whole = [read_picture(folder, f"comparison_files/{overview}_{side}.png") for side in (1, 2)]
+        if objects or wiring:
+            pairs, numbers = pictures.combine(whole, [
+                [read_picture(folder, changes[0].get(f"imagePath{side}")) for side in (1, 2)]
+                for changes in objects.values()])
+            if not pairs:
+                pairs = [pictures.pair(whole)]
+            areas.append({"name": name, "wiring": wiring, "pairs": pairs,
+                          "changes": [describe(changes, number) for changes, number in zip(objects.values(), numbers)]})
+        if appearance or moved:
+            minor.append({"name": name, "appearance": appearance, "moved": moved,
+                          "pair": None if objects or wiring else pictures.pair(whole)})
+    properties = [change.get("diffType") or change.get("attrType") or "changed"
+                  for change in compared.findall("attrChanges/attrChange")]
+    # The icon is only another picture. Everything else in the VI properties can matter.
+    icon = [text for text in properties if text.lower() == "vi icon"]
+    return {"areas": areas, "minor": minor, "icon": bool(icon),
+            "properties": [text for text in properties if text.lower() != "vi icon"]}
 
 
-def describe(change):
-    label = change.get("objLabel")
-    parts = [change.get("objType") or change.get("attrType"), f"“{label}”" if label else ""]
-    detail, kind = change.get("detailDesc") or "", change.get("diffType") or ""
-    parts.append(detail if detail.startswith(kind) else f"{kind} {detail}")
-    text = " ".join(part.strip() for part in parts if part and part.strip())
-    return text[:1].upper() + text[1:] if text else "Changed"
+def read_picture(folder, name):
+    path = (folder / name).resolve() if name else None
+    if path and path.is_relative_to(folder.resolve()) and path.is_file():
+        return pictures.load(path)
+    return None
+
+
+def object_key(change):
+    # The names of the pictures end with the ids of the object before and after.
+    found = re.search(r"_(\d+)_(\d+)_[12]\.png$", change.get("imagePath1") or change.get("imagePath2") or "")
+    return found.groups() if found else id(change)
+
+
+def object_name(change):
+    label, kind = change.get("objLabel") or "", change.get("objType") or ""
+    if kind == "SubVI":
+        label = label.split(":")[-1]
+    return label or kind
+
+
+def describe(changes, number):
+    """One line for one object: what happened, to what, and the details."""
+    first = changes[0]
+    kinds = [(change.get("diffType") or "change").strip() for change in changes]
+    action = kinds[0] if kinds[0] in ("added", "deleted") else "changed"
+    details = []
+    for change, kind in zip(changes, kinds):
+        if action != "changed" or (kind == "data type name" and len(changes) > 1):
+            continue  # the position of a new object is on the picture
+        found = re.fullmatch(r'changed from "(.*)" to "(.*)"', (change.get("detailDesc") or "").strip(), re.S)
+        old_new = f"{shorten(found.group(1))} → {shorten(found.group(2))}" if found else shorten(change.get("detailDesc") or "")
+        details.append(kind if old_new in ("", "changed") else old_new if kind == "data value" else f"{kind} {old_new}")
+    return {"number": number, "action": action, "name": object_name(first),
+            "type": first.get("objType") if object_name(first) != first.get("objType") else "",
+            "details": ", ".join(details)}
+
+
+def shorten(text, limit=120):
+    text = re.sub(r"\s+", " ", re.sub(r"</?[A-Za-z]+>", "", text)).strip()
+    return text if len(text) <= limit else text[:limit - 1] + "…"
 
 
 class PrintParser(HTMLParser):
@@ -109,38 +164,71 @@ def read_print(path):
 # ---- Counting -----------------------------------------------------------------------------------
 
 def outcome(file):
-    """One of error, added, deleted, changed, cosmetic, same."""
+    """One of error, changed, added, deleted, minor, same."""
     result = file["result"]
     if "error" in result:
         return "error"
     if file["status"] in ("added", "deleted"):
         return file["status"]
-    return "changed" if result["changes"] else "cosmetic" if result["cosmetic"] else "same"
+    if result["areas"] or result["properties"]:
+        return "changed"
+    return "minor" if result["minor"] or result["icon"] else "same"
 
 
-ORDER = ("changed", "added", "deleted", "error", "cosmetic", "same")
+ORDER = ("changed", "added", "deleted", "error", "minor", "same")
 LABELS = {"changed": "Changed", "added": "New", "deleted": "Deleted", "error": "Not compared",
-          "cosmetic": "Layout only", "same": "No difference"}
+          "minor": "Appearance only", "same": "No difference"}
 
 
 def plural(count, word):
     return f"{count} {word}{'' if count == 1 else 's'}"
 
 
+def names(changes, limit=4):
+    """Lists objects once each: "Build Path, 3 × Invoke Node"."""
+    counts = {}
+    for change in changes:
+        name = change["name"] or "object"
+        counts[name] = counts.get(name, 0) + 1
+    texts = [name if count == 1 else f"{count} × {name}" for name, count in counts.items()]
+    if len(texts) > limit + 1:
+        texts = texts[:limit] + [f"{len(texts) - limit} more"]
+    return ", ".join(texts)
+
+
 def note(file):
-    kind = outcome(file)
+    """What happened to a VI in one line."""
+    kind, result, parts = outcome(file), file["result"], []
     if kind == "error":
-        text = file["result"]["error"]
+        parts = [result["error"]]
     elif kind == "changed":
-        text = plural(len(file["result"]["changes"]), "change")
-    elif kind == "cosmetic":
-        text = plural(sum(len(area["texts"]) for area in file["result"]["cosmetic"]), "object") + " moved or resized"
-    else:
-        text = {"same": "the file changed, but LabVIEW finds no difference"}.get(kind, "")
+        changes = [change for area in result["areas"] for change in area["changes"]]
+        for action in ("added", "deleted", "changed"):
+            found = [change for change in changes if change["action"] == action]
+            if found:
+                parts.append(f"{action}: {names(found)}")
+        if not changes and result["areas"]:
+            parts.append("wiring only, no node added, deleted or changed")
+        parts += result["properties"]
+    elif kind == "minor":
+        parts = minor_lines(result)
+    elif "prints" in result:
+        # The first sentence of the description, as it says what a new VI is for.
+        parts = [shorten(re.split(r"(?<=[.!?])\s|\n", result["description"])[0])] if result["description"] else []
     if file["status"] == "renamed":
-        text = "" if kind == "same" else text + ", "
-        text += f"renamed from {file['old_path']}"
-    return text
+        parts.append(f"renamed from {file['old_path']}")
+    return "; ".join(parts)
+
+
+def minor_lines(result):
+    lines = []
+    for area in result["minor"]:
+        parts = [plural(area["moved"], "object") + " moved or resized"] if area["moved"] else []
+        for kind, objects in area["appearance"].items():
+            known = list(dict.fromkeys(name for name in objects if name))
+            parts.append(f"{kind} of {', '.join(known)}" if known else kind)
+        lines.append(f"{area['name'].lower()}: {', '.join(parts)}")
+    return lines + (["new icon"] if result["icon"] else [])
 
 
 def split(files):
@@ -177,25 +265,56 @@ def markdown(files, info, limit=50):
 
 class Page:
     def __init__(self):
-        self.parts, self.embedded = [], 0
+        self.parts, self.embedded, self.pictures = [], 0, 0
 
     def add(self, text):
         self.parts.append(text)
 
-    def image(self, data, alt):
-        if data is None:
-            return '<p class="none">No picture</p>'
-        if self.embedded + len(data) > MAX_EMBEDDED:
-            return '<p class="none">Picture left out, the report would get too large</p>'
+    def fits(self, data):
         self.embedded += len(data)
-        return f'<div class="scroll"><img alt="{esc(alt)}" src="data:image/png;base64,{data}"></div>'
+        return self.embedded <= MAX_EMBEDDED
 
-    def pair(self, images):
-        if images and any(images):
-            self.add('<div class="pair">')
-            for label, data in zip(("Before", "After"), images):
-                self.add(f"<figure><figcaption>{label}</figcaption>{self.image(data, label)}</figure>")
-            self.add("</div>")
+    def frame(self, content, label):
+        """A picture that a click shows in full size. Works without a script."""
+        return (f'<label class="picture" title="Click for full size"><input type="checkbox" '
+                f'aria-label="{esc(label)} in full size"><span>{content}</span></label>')
+
+    def image(self, data, label):
+        if not self.fits(data):
+            return '<p class="muted">Picture left out, the report would get too large</p>'
+        return self.frame(f'<img alt="{esc(label)}" src="data:image/png;base64,{data}">', label)
+
+    def marked(self, shown, label):
+        """Returns the part to show, and the whole picture, which uses the same data again."""
+        if not self.fits(shown["data"]):
+            return '<p class="muted">Picture left out, the report would get too large</p>', ""
+        self.pictures += 1
+        name, width, height = f"picture{self.pictures}", shown["width"], shown["height"]
+        parts = [f'<g id="{name}"><image width="{width}" height="{height}" href="data:image/png;base64,{shown["data"]}"/>']
+        for number, kind, (left, top, right, bottom) in shown["marks"]:
+            parts.append(f'<rect class="{kind}" x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" rx="4"/>')
+        for number, kind, (left, top, *_) in shown["marks"]:  # last, so that no frame covers a number
+            x, y = max(left, 13), max(top, 13)
+            parts.append(f'<g class="{kind}"><circle cx="{x}" cy="{y}" r="12"/><text x="{x}" y="{y + 5}">{number}</text></g>')
+        return (self.frame(svg("".join(parts) + "</g>", shown["part"], label), label),
+                self.frame(svg(f'<use href="#{name}"/>', (0, 0, width, height), f"Whole {label}"), f"Whole {label}"))
+
+    def pair(self, pair):
+        parts, wholes = [], []
+        for label, shown in zip(("Before", "After"), pair["pictures"]):
+            if shown:
+                part, whole = self.marked(shown, label)
+                parts.append(f"<figure><figcaption>{label}</figcaption>{part}</figure>")
+                wholes.append(f"<figure><figcaption>{label}</figcaption>{whole}</figure>")
+        self.add(f'<div class="pair">{"".join(parts)}</div>')
+        if pair["cut"]:
+            self.add(f'<details><summary>Whole diagram</summary><div class="pair">{"".join(wholes)}</div></details>')
+
+
+def svg(content, box, label):
+    left, top, right, bottom = box
+    return (f'<svg role="img" aria-label="{esc(label)}" viewBox="{left} {top} {right - left} {bottom - top}" '
+            f'width="{right - left}" height="{bottom - top}">{content}</svg>')
 
 
 def render(files, info):
@@ -205,32 +324,27 @@ def render(files, info):
     page.add(f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
              f'<meta name="viewport" content="width=device-width, initial-scale=1">'
              f"<title>{esc(title)}</title><style>{STYLE}</style></head><body>")
-    page.add(f"<header><h1>{esc(info['repository'])}</h1><p>{esc(info['title'])}</p>"
-             f"<p class=\"muted\">Commit {info['head'][:9]} compared with {info['base'][:9]}. "
-             f"{plural(len(vis), 'VI')}: {esc(headline(vis))}.</p>"
-             '<fieldset><legend>Pictures</legend>'
-             '<label><input type="radio" name="view" id="side" checked> Side by side</label>'
-             '<label><input type="radio" name="view" id="full"> Full size, one above the other</label>'
-             "</fieldset></header>")
-    page.add('<div class="columns"><nav aria-label="Changed VIs">')
-    for kind in ORDER:
-        listed = [(index, file) for index, file in enumerate(vis) if outcome(file) == kind]
-        if listed:
-            page.add(f"<h2>{LABELS[kind]} <span>{len(listed)}</span></h2><ul>")
-            for index, file in listed:
-                folder, _, name = file["path"].rpartition("/")
-                page.add(f'<li><a href="#vi{index}" title="{esc(file["path"])}">{esc(name)}'
-                         f"<small>{esc(folder)}</small></a></li>")
-            page.add("</ul>")
-    if others:
-        page.add(f'<h2><a href="#others">Other files</a> <span>{len(others)}</span></h2>')
-    page.add("</nav><main>")
+    page.add(f"<header><h1>{esc(info['title'] or info['repository'])}</h1>"
+             f"<p class=\"muted\">{esc(info['repository'])}, {info['head'][:9]} compared with {info['base'][:9]}</p></header>")
+    page.add('<table class="contents">')
+    seen = [file["path"].rpartition("/")[2] for file in vis]
     for index, file in enumerate(vis):
-        render_vi(page, index, file)
+        kind = outcome(file)
+        folder, _, name = file["path"].rpartition("/")
+        link = esc(name) if kind == "same" else f'<a href="#vi{index}">{esc(name)}</a>'
+        if seen.count(name) > 1:
+            link += f'<br><small>{esc(folder)}</small>'
+        page.add(f'<tr><td><span class="badge {kind}">{LABELS[kind]}</span></td><td>{link}</td><td>{esc(note(file))}</td></tr>')
+    if others:
+        page.add(f'<tr><td></td><td><a href="#others">{plural(len(others), "other file")}</a></td><td></td></tr>')
+    page.add("</table><main>")
+    for index, file in enumerate(vis):
+        if outcome(file) != "same":
+            render_vi(page, index, file)
     if others:
         render_others(page, others, info)
-    page.add(f"<footer>Made with {esc(info['image'])}. A question mark in a diagram is a VI that is not in the "
-             "repository, for example from a driver or a package.</footer></main></div></body></html>\n")
+    page.add(f"</main><footer>Made with {esc(info['image'])}. A question mark in a diagram is a VI that is not in the "
+             "repository, for example from a driver or a package.</footer></body></html>\n")
     return "\n".join(page.parts)
 
 
@@ -239,31 +353,76 @@ def render_vi(page, index, file):
     folder, _, name = file["path"].rpartition("/")
     page.add(f'<section id="vi{index}"><h2>{esc(name)} <span class="badge {kind}">{LABELS[kind]}</span></h2>'
              f'<p class="muted">{esc(folder)}</p>')
-    if note(file) and kind != "changed" or file["status"] == "renamed":
-        page.add(f"<p>{esc(note(file)[:1].upper() + note(file)[1:])}</p>")
-    if "prints" in result:
-        if result["description"]:
-            page.add(f'<p class="description">{esc(result["description"])}</p>')
-        for heading, images in result["prints"].items():
-            if images:
-                page.add(f"<h3>{heading}</h3>{page.image(images[0], heading)}")
-            if len(images) > 1:
-                page.add(f"<details><summary>{plural(len(images) - 1, 'hidden frame')}</summary>")
-                for image in images[1:]:
-                    page.add(page.image(image, heading))
-                page.add("</details>")
-    for number, change in enumerate(result.get("changes", ())):
-        page.add(f"<details open><summary><b>{change['area']}</b> {esc(change['text'])}</summary>")
-        if number < MAX_IMAGE_PAIRS:
-            page.pair(change["images"])
-        page.add("</details>")
-    for area in result.get("cosmetic", ()):
-        page.add(f"<details{' open' if area['images'] else ''}><summary><b>{area['area']}</b> "
-                 f"{plural(len(area['texts']), 'object')} moved or resized</summary><ul>")
-        page.add("".join(f"<li>{esc(text)}</li>" for text in area["texts"]) + "</ul>")
-        page.pair(area["images"])
-        page.add("</details>")
+    if file["status"] == "renamed":
+        page.add(f"<p>Renamed from {esc(file['old_path'])}</p>")
+    if kind == "error":
+        page.add(f"<p>{esc(result['error'])}</p>")
+    elif "prints" in result:
+        render_print(page, result)
+    else:
+        for area in result["areas"]:
+            render_area(page, area)
+        if result["properties"]:
+            page.add(f"<p>VI properties: {esc(', '.join(result['properties']))}</p>")
+        render_minor(page, result, kind == "minor")
     page.add("</section>")
+
+
+def render_area(page, area):
+    page.add(f"<h3>{area['name']}</h3>")
+    if area["changes"]:
+        page.add('<ul class="changes">')
+        changes = sorted(area["changes"], key=lambda change: change["number"] or 10_000)
+        for action in ("added", "deleted"):
+            found = [show_change(change) for change in changes if change["action"] == action]
+            if found:
+                page.add(f"<li>{action.capitalize()} {' '.join(found)}</li>")
+        for change in changes:
+            if change["action"] == "changed":
+                page.add(f"<li>Changed {show_change(change)}</li>")
+        if area["wiring"]:
+            page.add("<li>Wiring changed</li>")
+        page.add("</ul>")
+    else:
+        page.add("<p>Only the wiring changed. No node was added, deleted or changed. LabVIEW does not say which wires.</p>")
+    for index, pair in enumerate(area["pairs"]):
+        if index:
+            page.add("<h4>In another case of the same diagram</h4>")
+        page.pair(pair)
+
+
+def show_change(change):
+    mark = f'<b class="mark {change["action"]}">{change["number"]}</b>' if change["number"] else ""
+    kind = f' <span class="muted">{esc(change["type"])}</span>' if change["type"] and change["type"] != "SubVI" else ""
+    details = f": {esc(change['details'])}" if change["details"] else ""
+    return f'<span class="change">{mark}<strong>{esc(change["name"])}</strong>{kind}{details}</span>'
+
+
+def render_minor(page, result, is_all):
+    lines = minor_lines(result)
+    if not lines:
+        return
+    page.add(f"<details{' open' if is_all else ''}><summary>Appearance and layout</summary><ul>")
+    page.add("".join(f"<li>{esc(line[:1].upper() + line[1:])}</li>" for line in lines) + "</ul>")
+    for area in result["minor"]:
+        # A tidied diagram needs no picture. A changed front panel is what the user sees.
+        if area["pair"] and area["name"] == "Front panel":
+            page.pair(area["pair"])
+    page.add("</details>")
+
+
+def render_print(page, result):
+    if result["description"]:
+        page.add(f'<p class="description">{esc(result["description"])}</p>')
+    prints = result["prints"]
+    diagrams, panels = prints.get("Block Diagram", []), prints.get("Front Panel", [])
+    for image in diagrams[:1] or panels[:1]:
+        page.add(page.image(image, "Block diagram" if diagrams else "Front panel"))
+    if len(diagrams) > 1:
+        page.add(f"<details><summary>{plural(len(diagrams) - 1, 'hidden case')}</summary>")
+        page.add("".join(page.image(image, "Hidden case") for image in diagrams[1:]) + "</details>")
+    if diagrams and panels:
+        page.add(f"<details><summary>Front panel</summary>{page.image(panels[0], 'Front panel')}</details>")
 
 
 def render_others(page, others, info):
@@ -297,37 +456,41 @@ def render_others(page, others, info):
 # No scripts and no linked files: the report must open from GitHub, from a mail and from a disk.
 STYLE = """
 :root{color-scheme:light dark;--line:light-dark(#d5d9de,#363c44);--soft:light-dark(#f4f6f8,#1b2027);
---text:light-dark(#1d2329,#e4e8ec);--muted:light-dark(#5b6570,#98a2ad);--page:light-dark(#fff,#12161b)}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--text);background:var(--page)}
-header{padding:20px 24px;border-bottom:1px solid var(--line)}h1{font-size:22px;margin:0}header p{margin:2px 0}
-.muted,.none,footer{color:var(--muted)}fieldset{border:0;padding:0;margin:12px 0 0}
-legend{float:left;margin-right:14px;color:var(--muted)}label{margin-right:16px}
-.columns{display:grid;grid-template-columns:290px minmax(0,1fr)}
-nav{position:sticky;top:0;height:100vh;overflow:auto;padding:12px 16px 32px;border-right:1px solid var(--line)}
-nav h2{font-size:13px;margin:16px 0 4px}nav h2 span{color:var(--muted);font-weight:400}
-nav ul{list-style:none;margin:0;padding:0}a{color:inherit}
-nav li a{display:block;padding:5px 8px;border-radius:5px;text-decoration:none;overflow-wrap:anywhere}
-nav li a:hover{background:var(--soft)}nav small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
-main{padding:0 24px 40px}section{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin-top:0}
-section h2{font-size:18px;margin:0;overflow-wrap:anywhere}section>.muted{margin:0 0 12px;overflow-wrap:anywhere}
-h3{font-size:14px;margin:16px 0 6px}.description{white-space:pre-line;max-width:80ch}
-.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;vertical-align:2px;white-space:nowrap;
+--text:light-dark(#1d2329,#e4e8ec);--muted:light-dark(#5b6570,#98a2ad);--page:light-dark(#fff,#12161b);
+--added:#0a7d2c;--deleted:#c21f1f;--changed:#5a2fd0}
+*{box-sizing:border-box}body{margin:0 auto;max-width:2000px;padding:20px 28px 40px;font:15px/1.5 system-ui,sans-serif;
+color:var(--text);background:var(--page)}
+h1{font-size:22px;line-height:1.3;margin:0}header p{margin:4px 0 16px}.muted,footer,small{color:var(--muted)}
+a{color:light-dark(#0b62c4,#6cb0ff)}
+.contents{border-collapse:collapse}.contents td{padding:5px 20px 5px 0;vertical-align:top;overflow-wrap:anywhere}
+.contents td:nth-child(2){min-width:200px}.contents td:first-child{white-space:nowrap}
+section{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+section h2{font-size:19px;margin:0;overflow-wrap:anywhere}h2+.muted{margin:0 0 8px;overflow-wrap:anywhere}
+h3{font-size:15px;margin:18px 0 4px}h4{font-size:14px;margin:20px 0 0}
+.description{white-space:pre-line;max-width:80ch}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;vertical-align:2px;white-space:nowrap;
 background:light-dark(#e6e9ed,#30363e)}
-.badge.changed{background:light-dark(#fdeac0,#574312)}.badge.added{background:light-dark(#d2f0da,#1b4a2a)}
-.badge.deleted{background:light-dark(#fadbd8,#5b2320)}.badge.error{background:light-dark(#e7dcf7,#44305f)}
-details{margin:10px 0;border:1px solid var(--line);border-radius:6px}
-summary{padding:8px 12px;cursor:pointer;background:var(--soft);border-radius:6px;overflow-wrap:anywhere}
-details>:not(summary){margin:12px}details b{margin-right:6px}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-figure{margin:0;min-width:0}figcaption{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
-.scroll{overflow:auto;border:1px solid var(--line);background:#fff;width:fit-content;max-width:100%}
-img{display:block;max-width:100%;height:auto}
-body:has(#full:checked) .pair{grid-template-columns:minmax(0,1fr)}body:has(#full:checked) img{max-width:none}
-pre{overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace}
+.badge.changed{background:light-dark(#e6defb,#3c2c70)}.badge.added{background:light-dark(#d2f0da,#1b4a2a)}
+.badge.deleted{background:light-dark(#fadbd8,#5b2320)}.badge.error{background:light-dark(#fdeac0,#574312)}
+.changes{list-style:none;padding:0;margin:6px 0 12px}.changes li{margin:4px 0;overflow-wrap:anywhere}
+.change{display:inline-block;margin:2px 14px 2px 4px}
+.mark{display:inline-block;min-width:22px;height:22px;margin-right:4px;padding:0 5px;border-radius:11px;color:#fff;
+font-size:12px;line-height:22px;text-align:center}
+.mark.added{background:var(--added)}.mark.deleted{background:var(--deleted)}.mark.changed{background:var(--changed)}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}figure{margin:0;max-width:100%}
+figcaption{font-size:13px;font-weight:600;margin:8px 0 4px}figcaption small{font-size:13px;font-weight:400}
+.picture{display:block;max-width:100%;cursor:zoom-in}.picture input{position:absolute;opacity:0}
+.picture span{display:block;width:fit-content;max-width:100%;overflow:auto;border:1px solid var(--line);background:#fff}
+.picture input:focus-visible+span{outline:2px solid #2f7fe0}
+.picture img,.picture svg{display:block;max-width:100%;height:auto}
+.picture:has(:checked){cursor:zoom-out}.picture:has(:checked) img,.picture:has(:checked) svg{max-width:none}
+rect{fill:none;stroke-width:3}rect.added{stroke:var(--added)}rect.deleted{stroke:var(--deleted)}rect.changed{stroke:var(--changed)}
+g.added{fill:var(--added)}g.deleted{fill:var(--deleted)}g.changed{fill:var(--changed)}
+circle{stroke:#fff;stroke-width:1.5}text{fill:#fff;font:700 14px system-ui,sans-serif;text-anchor:middle}
+details{margin:14px 0 0}summary{cursor:pointer;color:var(--muted)}details ul{margin:6px 0;overflow-wrap:anywhere}
+pre{overflow:auto;padding:10px;background:var(--soft);font:12px/1.5 ui-monospace,Consolas,monospace}
 pre>*{display:block;text-decoration:none;white-space:pre;min-height:1.5em}
 ins{background:light-dark(#dcf5e2,#173d23)}del{background:light-dark(#fbe3e1,#4a1f1c)}
-footer{padding-top:20px;font-size:13px}
-@media(max-width:800px){.columns{display:block}nav{position:static;height:auto;max-height:45vh;border-right:0;
-border-bottom:1px solid var(--line)}.pair{grid-template-columns:minmax(0,1fr)}main{padding:0 14px 32px}}
-@media print{nav,fieldset{display:none}.columns{display:block}}
+footer{margin-top:36px;font-size:13px}
+@media(max-width:800px){body{padding:14px}.contents tr{display:block;margin-bottom:10px}.contents td{display:inline-block;padding:1px 8px 1px 0}}
 """

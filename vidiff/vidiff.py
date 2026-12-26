@@ -80,6 +80,14 @@ def commits_to_compare(repo, base, head, event):
     return commit(repo, f"{head}~1") or git("hash-object", "-t", "tree", "/dev/null", cwd=repo).strip(), head
 
 
+def repeats_pull_request(repo, base, head):
+    """Whether this push only merged a pull request on GitHub, so that its report shows the same."""
+    parents = git("rev-list", "--parents", "--max-count=1", head, cwd=repo).split()[1:]
+    return (len(parents) == 2 and parents[0] == base
+            and git("log", "-1", "--format=%cn %s", head, cwd=repo).startswith("GitHub Merge pull request #")
+            and not git("diff", "--raw", parents[1], head, cwd=repo).strip())
+
+
 def changed_files(repo, base, head, folder=""):
     """Lists the changed files as dicts with status, path and old_path."""
     args = ["diff", "--raw", "-z", "-M", "--abbrev=40", base, head]
@@ -279,6 +287,10 @@ def main():
     if os.environ.get("GITHUB_EVENT_PATH") and not (args.base and args.head):
         event = json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
     base, head = commits_to_compare(repo, args.base, args.head, event)
+    if "before" in event and not args.base and repeats_pull_request(repo, base, head):
+        print("This push merged a pull request without further changes. The report of the pull request shows the same.")
+        write_outputs(report="", vi_count=0, head=head)
+        return 0
     files = changed_files(repo, base, head, args.path)
     vis = [file for file in files if pathlib.PurePosixPath(file["path"]).suffix.lower() in VI_TYPES]
     print(f"Comparing {base[:9]} with {head[:9]}: {len(vis)} changed VIs, {len(files) - len(vis)} other files", flush=True)

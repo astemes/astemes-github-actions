@@ -1,7 +1,11 @@
 # vidiff
 
 Shows what changed in the VIs of a pull request or push, in one HTML file that opens without LabVIEW.
-Changed VIs show each change with a picture of before and after. New and deleted VIs are printed.
+
+- The list at the top says in one line per VI what was added, deleted or changed.
+- Each changed VI has one picture before and one after, with the changes numbered in them.
+- Moved objects, colours, descriptions and other changes of appearance are folded away under "Appearance and layout".
+- New and deleted VIs show their description and block diagram.
 
 LabVIEW runs in NI's Linux container on a GitHub-hosted machine, so no runner of our own is needed.
 
@@ -41,9 +45,10 @@ jobs:
 
 ## Run it by hand
 
-Needs Docker, Git and Python 3.9 on Linux.
+Needs Docker, Git and Python 3.12 on Linux.
 
 ```bash
+python3 -m pip install --requirement vidiff/requirements.txt
 python3 vidiff/vidiff.py --repository ../my-project --base main --head my-branch --output changes.html
 ```
 
@@ -51,12 +56,14 @@ python3 vidiff/vidiff.py --repository ../my-project --base main --head my-branch
 
 - The container has LabVIEW but no drivers or VI packages. VIs from those show as a question mark in a diagram.
 - A VI saved in a newer LabVIEW than the container cannot be opened. The report lists it with the reason.
+- LabVIEW reports that the wiring changed, but not which wires.
+- Merging a pull request on GitHub makes no second report, unless `main` had moved on in the meantime.
 - The run fails only if no VI at all could be compared.
 - The container has no network, because the VIs can come from an outside pull request.
 
 ## Tests
 
 ```bash
-python3 -m pip install mkdocs==1.6.1
+python3 -m pip install mkdocs==1.6.1 --requirement vidiff/requirements.txt
 python3 -m unittest discover --start-directory vidiff/tests
 ```
