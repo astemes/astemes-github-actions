@@ -23,7 +23,8 @@ Run `Get-Help .\lvci\lvci.ps1 -Full` for all options.
 | `close` | 2 min |
 
 Change it with `-TimeoutMinutes`, or for a whole machine with the environment variable `LVCI_TIMEOUT_MINUTES`.
-At the limit, lvci stops LabVIEWCLI and LabVIEW, prints the title of each window it closes and the end of the log, and exits with 124.
+At the limit, lvci stops LabVIEWCLI and LabVIEW, prints the title of each window it closes and the whole log file, and exits with 124.
+For `test`, a LUnit CLI that logs each finished test then shows how far the run got. Older versions work the same but log no tests.
 `vip` also stops VI Package Manager.
 In CI it stops the LabVIEW at `LabVIEWPath` whoever started it. Outside CI it leaves programs that were already open.
 
