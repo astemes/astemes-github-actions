@@ -54,8 +54,11 @@ runs:
   steps:
     - name: Compare the VIs
       id: compare
+      # The packages go in a folder of their own, so that nothing changes for other steps.
       run: |
-        python3 "$ACTION_PATH/vidiff.py" --repository "$REPOSITORY_PATH" --base "$BASE" --head "$HEAD" \
+        python3 -m pip install --quiet --disable-pip-version-check --target "$RUNNER_TEMP/vidiff-packages" \
+          --requirement "$ACTION_PATH/requirements.txt"
+        PYTHONPATH="$RUNNER_TEMP/vidiff-packages" python3 "$ACTION_PATH/vidiff.py" --repository "$REPOSITORY_PATH" --base "$BASE" --head "$HEAD" \
           --path "$ONLY_PATH" --image "$IMAGE" --timeout "$TIMEOUT" \
           --output "$RUNNER_TEMP/vidiff-report" \
           --summary "$RUNNER_TEMP/vidiff-summary.md"
