@@ -222,11 +222,10 @@ function Get-TestClass {
         $xml = New-Object Xml.XmlDocument
         $xml.XmlResolver = $null
         $xml.Load($Path)
-        $folder = Split-Path $Path -Parent
         $files = @(foreach ($item in $xml.SelectNodes("//Item[@Type='LVClass'][not(ancestor::Item[@Type='Dependencies'])]")) {
                 $url = $item.GetAttribute('URL')
-                # Classes in vi.lib have a URL like /<vilib>/...
-                if ($url -and $url -notlike '/<*') { [IO.Path]::GetFullPath((Join-Path $folder $url)) }
+                # A URL starts at the project file itself, so ../a.lvclass is next to it. In vi.lib it is /<vilib>/...
+                if ($url -and $url -notlike '/<*') { [IO.Path]::GetFullPath((Join-Path $Path $url)) }
             })
     } elseif (Test-Path -LiteralPath $Path -PathType Container) {
         $files = @(Get-ChildItem -LiteralPath $Path -Recurse -Filter *.lvclass | Sort-Object FullName | ForEach-Object { $_.FullName })
@@ -288,7 +287,10 @@ function Invoke-LUnit {
     if ($result.success -or $result.timedOut -or (Test-Path -LiteralPath $ReportPath)) { return $result }
     if (-not $result.crashed -and -not (Test-LabVIEWErrorReport $started)) { return $result }
     $classes = @(Get-TestClass $Path)
-    if ($classes.Count -lt 2) { return $result }
+    if ($classes.Count -lt 2) {
+        Write-Host "Found $($classes.Count) test classes in $Path, so there is no smaller part to run."
+        return $result
+    }
 
     Write-CIMessage warning "LabVIEW crashed while it ran all tests together, so the $($classes.Count) test classes are now run one at a time."
     Stop-LabVIEW -LabVIEWPath $Common.LabVIEWPath -Since $started

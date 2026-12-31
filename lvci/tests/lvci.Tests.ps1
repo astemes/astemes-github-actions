@@ -98,11 +98,11 @@ Describe 'lvci' {
             Add-Class 'tests/Mock/Mock.lvclass' 'Step.lvclass' 'Run.vi'
             Add-Class 'tests/Lib/Lib.lvclass' 'Test Case.lvclass' 'Test Lib.vi'
             Set-Content (Join-Path $work 'tests/All.lvproj') ('<Project><Item Name="My Computer" Type="My Computer">' +
-                '<Item Name="B.lvclass" Type="LVClass" URL="B/B.lvclass"/><Item Name="F" Type="Folder">' +
-                '<Item Name="Child.lvclass" Type="LVClass" URL="Child/Child.lvclass"/>' +
-                '<Item Name="A.lvclass" Type="LVClass" URL="A/A.lvclass"/></Item>' +
-                '<Item Name="Mock.lvclass" Type="LVClass" URL="Mock/Mock.lvclass"/>' +
-                '<Item Name="Dependencies" Type="Dependencies"><Item Name="Lib.lvclass" Type="LVClass" URL="Lib/Lib.lvclass"/>' +
+                '<Item Name="B.lvclass" Type="LVClass" URL="../B/B.lvclass"/><Item Name="F" Type="Folder">' +
+                '<Item Name="Child.lvclass" Type="LVClass" URL="../Child/Child.lvclass"/>' +
+                '<Item Name="A.lvclass" Type="LVClass" URL="../A/A.lvclass"/></Item>' +
+                '<Item Name="Mock.lvclass" Type="LVClass" URL="../Mock/Mock.lvclass"/>' +
+                '<Item Name="Dependencies" Type="Dependencies"><Item Name="Lib.lvclass" Type="LVClass" URL="../Lib/Lib.lvclass"/>' +
                 '<Item Name="V.lvclass" Type="LVClass" URL="/&lt;vilib&gt;/V.lvclass"/></Item></Item></Project>')
             $env:FAKE_MODE = 'crash'
         }
