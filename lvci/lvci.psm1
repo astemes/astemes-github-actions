@@ -298,14 +298,24 @@ function Invoke-LUnit {
     New-Item -ItemType Directory -Force -Path $folder | Out-Null
     $reports = @()
     foreach ($class in $classes) {
-        $settings = $Common.Clone()
-        # The time limit is for all of it.
-        $settings.TimeoutMinutes = [Math]::Round([Math]::Max(0.1, $Common.TimeoutMinutes - $clock.Elapsed.TotalMinutes), 1)
+        $name = [IO.Path]::GetFileName($class)
         $report = Join-Path $folder "$($reports.Count + 1).xml"
-        $result = Invoke-LabVIEWOperation @settings -Operation LUnit -StopOnCrash -Arguments (@('-ProjectPath', $class, '-ReportPath', $report) + $Options)
-        Add-TestReport $result $report
+        foreach ($attempt in 1, 2) {
+            $settings = $Common.Clone()
+            # The time limit is for all of it.
+            $settings.TimeoutMinutes = [Math]::Round([Math]::Max(0.1, $Common.TimeoutMinutes - $clock.Elapsed.TotalMinutes), 1)
+            $begin = Get-Date
+            $result = Invoke-LabVIEWOperation @settings -Operation LUnit -StopOnCrash -Arguments (@('-ProjectPath', $class, '-ReportPath', $report) + $Options)
+            Add-TestReport $result $report
+            $crashed = -not $result.success -and -not $result.timedOut -and -not (Test-Path -LiteralPath $report) -and
+                ($result.crashed -or (Test-LabVIEWErrorReport $begin))
+            if (-not $crashed -or $attempt -eq 2) { break }
+            # LabVIEW can also give up after many classes. A new one gets one more try.
+            Write-CIMessage warning "LabVIEW crashed while it ran $name, which is now tried once more with a new LabVIEW."
+            Stop-LabVIEW -LabVIEWPath $Common.LabVIEWPath -Since $started
+        }
         if (-not $result.success) {
-            $result.error = "$([IO.Path]::GetFileName($class)): $($result.error)"
+            $result.error = "${name}: $($result.error)"
             break
         }
         $reports += $report

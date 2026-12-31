@@ -32,7 +32,8 @@ In CI it stops the LabVIEW at `LabVIEWPath` whoever started it. Outside CI it le
 
 LabVIEW can crash while it loads and compiles many test classes at once, mostly with an empty compile cache.
 `test` then runs the test classes one at a time and joins their reports into one, within the same time limit. It shows a warning when it does this.
-Nothing changes for tests that finish, and a class that crashes by itself still makes `test` fail.
+A class in which LabVIEW crashes again gets one more try with a new LabVIEW. If that crashes too, `test` fails and names the class.
+Nothing changes for tests that finish. Failed tests are never repeated.
 
 It counts as a crash when LabVIEW has written an error report to `LabVIEW Data\LVInternalReports` in the documents folder and then:
 

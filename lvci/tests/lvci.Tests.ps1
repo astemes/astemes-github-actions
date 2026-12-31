@@ -127,7 +127,15 @@ Describe 'lvci' {
             $run = Invoke-Lvci test -Path tests
             $run.ExitCode | Should -Be 1
             $run.Result.error | Should -Match '^B\.lvclass: '
+            Get-Content "$env:FAKE_ARGS.runs" | Should -Be 'tests', 'A.lvclass', 'B.lvclass', 'B.lvclass'
             Join-Path $work 'logs/LabVIEWCLI_LUnit.xml' | Should -Not -Exist
+        }
+        It 'tries a class once more when LabVIEW crashes in it' {
+            $env:FAKE_MODE = 'crashonce'
+            $run = Invoke-Lvci test -Path tests
+            $run.ExitCode | Should -Be 0 -Because $run.Text
+            Get-Content "$env:FAKE_ARGS.runs" | Should -Be 'tests', 'A.lvclass', 'B.lvclass', 'B.lvclass', 'Child.lvclass', 'Lib.lvclass'
+            $run.Result.tests.total | Should -Be 4
         }
         It 'does not try again after a failure without a crash' {
             $env:FAKE_MODE = 'crashnoreport'

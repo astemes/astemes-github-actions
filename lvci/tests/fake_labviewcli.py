@@ -25,12 +25,17 @@ with open(log, "w") as f:
 print("LabVIEWCLI started logging in file: ", log, flush=True)
 
 if mode.startswith("crash"):
-    # Like a LabVIEW that crashes unless it runs one class at a time. "crashclass" crashes in B.lvclass too.
+    # Like a LabVIEW that crashes unless it runs one class at a time. "crashclass" always crashes in B.lvclass too, "crashonce" once.
     path = value("-ProjectPath")
     name = os.path.basename(path)
     with open(os.environ["FAKE_ARGS"] + ".runs", "a") as f:
         f.write(name + "\n")
-    if not path.endswith(".lvclass") or (mode == "crashclass" and name == "B.lvclass"):
+    runs = open(os.environ["FAKE_ARGS"] + ".runs").read().split("\n").count(name)
+    if (
+        not path.endswith(".lvclass")
+        or (mode == "crashclass" and name == "B.lvclass")
+        or (mode == "crashonce" and name == "B.lvclass" and runs == 1)
+    ):
         if mode != "crashnoreport":
             open(os.path.join(os.environ["LVCI_ERROR_REPORTS"], "x.dmp"), "w").close()
         print("Error code : 66", file=sys.stderr)
