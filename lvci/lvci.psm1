@@ -51,7 +51,9 @@ function Invoke-ProcessWithTimeout {
     param(
         [Parameter(Mandatory)][string]$FilePath,
         [string[]]$Arguments = @(),
-        [Parameter(Mandatory)][double]$TimeoutSeconds
+        [Parameter(Mandatory)][double]$TimeoutSeconds,
+        # Called about every 5 s. The program is stopped when it returns true.
+        [scriptblock]$StopWhen
     )
     $startInfo = New-Object Diagnostics.ProcessStartInfo
     $startInfo.FileName = $FilePath
@@ -62,6 +64,8 @@ function Invoke-ProcessWithTimeout {
 
     $lines = New-Object Collections.Generic.List[string]
     $timedOut = $false
+    $stopped = $false
+    $nextCheck = 5
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $process = [Diagnostics.Process]::Start($startInfo)
     try {
@@ -91,11 +95,17 @@ function Invoke-ProcessWithTimeout {
             } elseif ($clock.Elapsed.TotalSeconds -ge $TimeoutSeconds) {
                 $timedOut = $true
                 break
+            } elseif ($StopWhen -and $clock.Elapsed.TotalSeconds -ge $nextCheck) {
+                $nextCheck = $clock.Elapsed.TotalSeconds + 5
+                if (& $StopWhen) {
+                    $stopped = $true
+                    break
+                }
             }
             Start-Sleep -Milliseconds 50
         }
         # A program can close its output and keep running.
-        if (-not $timedOut -and -not $process.HasExited) {
+        if (-not $timedOut -and -not $stopped -and -not $process.HasExited) {
             $left = [Math]::Max(0, $TimeoutSeconds - $clock.Elapsed.TotalSeconds)
             $timedOut = -not $process.WaitForExit([int][Math]::Min([int]::MaxValue, $left * 1000))
         }
@@ -104,8 +114,9 @@ function Invoke-ProcessWithTimeout {
         Stop-ProcessTree $process
     }
     [pscustomobject]@{
-        ExitCode        = if ($timedOut) { $script:TimeoutExitCode } else { $process.ExitCode }
+        ExitCode        = if ($timedOut) { $script:TimeoutExitCode } elseif ($stopped) { 1 } else { $process.ExitCode }
         TimedOut        = $timedOut
+        Stopped         = $stopped
         Output          = $lines.ToArray()
         DurationSeconds = [Math]::Round($clock.Elapsed.TotalSeconds, 1)
     }
@@ -174,6 +185,135 @@ function Stop-LabVIEW {
     }
 }
 
+function Test-LabVIEWErrorReport {
+    # LabVIEW writes these when it crashes, but also for some internal warnings that it survives.
+    param([datetime]$Since)
+    $folder = $env:LVCI_ERROR_REPORTS
+    if (-not $folder) { $folder = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'LabVIEW Data/LVInternalReports' }
+    if (-not (Test-Path -LiteralPath $folder)) { return $false }
+    [bool](Get-ChildItem -LiteralPath $folder -Recurse -Filter *.dmp -ErrorAction SilentlyContinue |
+            Where-Object { $_.LastWriteTime -ge $Since } | Select-Object -First 1)
+}
+
+function New-CrashWatch {
+    # Returns a check for Invoke-ProcessWithTimeout. After a crash LabVIEW 2020 can stay open and never answer again.
+    # That is assumed when it has written an error report and then does not use the processor for $IdleSeconds.
+    param([string]$LabVIEWPath, [datetime]$Since, [double]$IdleSeconds = 60)
+    $state = @{ cpu = -1.0; changed = [DateTime]::UtcNow }
+    {
+        $processes = @(Get-LabVIEWProcess $LabVIEWPath)
+        $cpu = 0.0
+        foreach ($process in $processes) { $cpu += $process.TotalProcessorTime.TotalSeconds }
+        $now = [DateTime]::UtcNow
+        # Waiting threads still use a little.
+        if ($processes.Count -eq 0 -or [Math]::Abs($cpu - $state.cpu) -gt 0.3) {
+            $state.cpu = $cpu
+            $state.changed = $now
+            return $false
+        }
+        ($now - $state.changed).TotalSeconds -ge $IdleSeconds -and (Test-LabVIEWErrorReport $Since)
+    }.GetNewClosure()
+}
+
+function Get-TestClass {
+    # The LUnit test classes in a project or folder, in the order of the project.
+    param([Parameter(Mandatory)][string]$Path)
+    if ([IO.Path]::GetExtension($Path) -eq '.lvproj') {
+        $xml = New-Object Xml.XmlDocument
+        $xml.XmlResolver = $null
+        $xml.Load($Path)
+        $folder = Split-Path $Path -Parent
+        $files = @(foreach ($item in $xml.SelectNodes("//Item[@Type='LVClass'][not(ancestor::Item[@Type='Dependencies'])]")) {
+                $url = $item.GetAttribute('URL')
+                # Classes in vi.lib have a URL like /<vilib>/...
+                if ($url -and $url -notlike '/<*') { [IO.Path]::GetFullPath((Join-Path $folder $url)) }
+            })
+    } elseif (Test-Path -LiteralPath $Path -PathType Container) {
+        $files = @(Get-ChildItem -LiteralPath $Path -Recurse -Filter *.lvclass | Sort-Object FullName | ForEach-Object { $_.FullName })
+    } else {
+        return
+    }
+    $classes = @(foreach ($file in $files | Select-Object -Unique) {
+            if (-not (Test-Path -LiteralPath $file)) { continue }
+            $text = [IO.File]::ReadAllText($file)
+            $parent = if ($text -match '<Item Name="([^"]+)" Type="Parent"') { $Matches[1] -replace '^.*:' } else { '' }
+            [pscustomobject]@{
+                path   = $file
+                name   = [IO.Path]::GetFileName($file)
+                parent = $parent
+                # Test Case.lvclass, and classes like Parameterized Test Case.lvclass
+                isTest = $parent -like '*Test Case.lvclass' -or $text -match '(?i)<Item Name="test[^"]*" Type="VI"'
+            }
+        })
+    # A class can also inherit all its tests from another test class.
+    do {
+        $names = @($classes | Where-Object { $_.isTest } | ForEach-Object { $_.name })
+        $more = @($classes | Where-Object { -not $_.isTest -and $names -contains $_.parent })
+        foreach ($class in $more) { $class.isTest = $true }
+    } while ($more)
+    $classes | Where-Object { $_.isTest } | ForEach-Object { $_.path }
+}
+
+function Merge-JUnitReport {
+    # Puts the test suites of all reports into one.
+    param([Parameter(Mandatory)][string[]]$Path, [Parameter(Mandatory)][string]$Destination)
+    $merged = New-Object Xml.XmlDocument
+    $root = $merged.AppendChild($merged.CreateElement('testsuites'))
+    $sums = @{}
+    foreach ($file in $Path) {
+        $xml = New-Object Xml.XmlDocument
+        $xml.XmlResolver = $null
+        $xml.Load($file)
+        $source = $xml.DocumentElement
+        $suites = @(if ($source.LocalName -eq 'testsuite') { $source } else { $source.SelectNodes('testsuite') })
+        foreach ($suite in $suites) { [void]$root.AppendChild($merged.ImportNode($suite, $true)) }
+        foreach ($name in 'tests', 'failures', 'errors', 'skipped', 'time') {
+            $number = 0.0
+            if ([double]::TryParse($source.GetAttribute($name), 'Float', [Globalization.CultureInfo]::InvariantCulture, [ref]$number)) {
+                $sums[$name] = $number + $(if ($sums.ContainsKey($name)) { $sums[$name] } else { 0 })
+            }
+        }
+    }
+    foreach ($name in $sums.Keys) { $root.SetAttribute($name, $sums[$name].ToString([Globalization.CultureInfo]::InvariantCulture)) }
+    $merged.Save($Destination)
+}
+
+function Invoke-LUnit {
+    # Runs all tests together. Only if LabVIEW crashes on the way, runs the test classes one at a time instead: LabVIEW
+    # then has less to load and compile at once, and gets through.
+    param([Parameter(Mandatory)][hashtable]$Common, [string]$Path, [string]$ReportPath, [string[]]$Options = @())
+    $started = Get-Date
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $result = Invoke-LabVIEWOperation @Common -Operation LUnit -StopOnCrash -Arguments (@('-ProjectPath', $Path, '-ReportPath', $ReportPath) + $Options)
+    if ($result.success -or $result.timedOut -or (Test-Path -LiteralPath $ReportPath)) { return $result }
+    if (-not $result.crashed -and -not (Test-LabVIEWErrorReport $started)) { return $result }
+    $classes = @(Get-TestClass $Path)
+    if ($classes.Count -lt 2) { return $result }
+
+    Write-CIMessage warning "LabVIEW crashed while it ran all tests together, so the $($classes.Count) test classes are now run one at a time."
+    Stop-LabVIEW -LabVIEWPath $Common.LabVIEWPath -Since $started
+    $folder = Join-Path $Common.LogDirectory ('classes-{0:yyyyMMdd-HHmmss-fff}' -f $started)
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+    $reports = @()
+    foreach ($class in $classes) {
+        $settings = $Common.Clone()
+        # The time limit is for all of it.
+        $settings.TimeoutMinutes = [Math]::Round([Math]::Max(0.1, $Common.TimeoutMinutes - $clock.Elapsed.TotalMinutes), 1)
+        $report = Join-Path $folder "$($reports.Count + 1).xml"
+        $result = Invoke-LabVIEWOperation @settings -Operation LUnit -StopOnCrash -Arguments (@('-ProjectPath', $class, '-ReportPath', $report) + $Options)
+        Add-TestReport $result $report
+        if (-not $result.success) {
+            $result.error = "$([IO.Path]::GetFileName($class)): $($result.error)"
+            break
+        }
+        $reports += $report
+    }
+    if ($result.success) { Merge-JUnitReport $reports $ReportPath }
+    $result.durationSeconds = [Math]::Round($clock.Elapsed.TotalSeconds, 1)
+    $result.startedAt = $started.ToUniversalTime().ToString('o')
+    $result
+}
+
 function Get-ReportedPath {
     # The files that LabVIEWCLI says it wrote, with the given extension.
     param([string[]]$Output, [Parameter(Mandatory)][string]$Extension)
@@ -230,7 +370,9 @@ function Invoke-LabVIEWOperation {
         [string]$Verbosity = 'Default',
         [Parameter(Mandatory)][string]$LogDirectory,
         [int[]]$SuccessExitCodes = @(0),
-        [switch]$UsesVIPM
+        [switch]$UsesVIPM,
+        # Stops when LabVIEW has crashed but stays open, instead of waiting for the time limit.
+        [switch]$StopOnCrash
     )
     $year = Get-LabVIEWYear $LabVIEWPath
     New-Item -ItemType Directory -Force -Path $LogDirectory | Out-Null
@@ -250,6 +392,7 @@ function Invoke-LabVIEWOperation {
         success         = $false
         exitCode        = 1
         timedOut        = $false
+        crashed         = $false
         startedAt       = $started.ToUniversalTime().ToString('o')
         durationSeconds = 0
         labviewYear     = $year
@@ -269,7 +412,8 @@ function Invoke-LabVIEWOperation {
         }
         Write-Host "Running: LabVIEWCLI $(ConvertTo-CommandLine $shown)"
         Write-Host "Time limit: $TimeoutMinutes min"
-        $run = Invoke-ProcessWithTimeout -FilePath $cli -Arguments $all -TimeoutSeconds ($TimeoutMinutes * 60)
+        $run = Invoke-ProcessWithTimeout -FilePath $cli -Arguments $all -TimeoutSeconds ($TimeoutMinutes * 60) `
+            -StopWhen $(if ($StopOnCrash) { New-CrashWatch $LabVIEWPath $started })
         $result.exitCode = $run.ExitCode
         $result.timedOut = $run.TimedOut
         $result.durationSeconds = $run.DurationSeconds
@@ -277,6 +421,10 @@ function Invoke-LabVIEWOperation {
         if ($run.TimedOut) {
             $result.error = "$Operation did not finish within $TimeoutMinutes min, so LabVIEW was closed."
             Stop-LabVIEW -LabVIEWPath $LabVIEWPath -IncludeVIPM:$UsesVIPM -Since $started
+        } elseif ($run.Stopped) {
+            $result.crashed = $true
+            $result.error = "LabVIEW crashed during $Operation and did not answer any more, so it was closed."
+            Stop-LabVIEW -LabVIEWPath $LabVIEWPath -Since $started
         } elseif ($SuccessExitCodes -notcontains $run.ExitCode) {
             $result.error = "$Operation failed with exit code $($run.ExitCode)."
         } else {

@@ -24,6 +24,23 @@ with open(log, "w") as f:
         f.writelines(f"test {i} done\n" for i in range(1, 101))
 print("LabVIEWCLI started logging in file: ", log, flush=True)
 
+if mode.startswith("crash"):
+    # Like a LabVIEW that crashes unless it runs one class at a time. "crashclass" crashes in B.lvclass too.
+    path = value("-ProjectPath")
+    name = os.path.basename(path)
+    with open(os.environ["FAKE_ARGS"] + ".runs", "a") as f:
+        f.write(name + "\n")
+    if not path.endswith(".lvclass") or (mode == "crashclass" and name == "B.lvclass"):
+        if mode != "crashnoreport":
+            open(os.path.join(os.environ["LVCI_ERROR_REPORTS"], "x.dmp"), "w").close()
+        print("Error code : 66", file=sys.stderr)
+        sys.exit(1)
+    with open(value("-ReportPath"), "w") as f:
+        f.write(
+            f'<testsuites tests="1" time="0.5"><testsuite name="{name}">'
+            f'<testcase name="{name} test"/></testsuite></testsuites>'
+        )
+
 if mode == "hang":
     child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
     with open(os.environ["FAKE_ARGS"] + ".pid", "w") as f:
