@@ -280,10 +280,10 @@ function Merge-JUnitReport {
 function Invoke-LUnit {
     # Runs all tests together. Only if LabVIEW crashes on the way, runs the test classes one at a time instead: LabVIEW
     # then has less to load and compile at once, and gets through.
-    param([Parameter(Mandatory)][hashtable]$Common, [string]$Path, [string]$ReportPath, [string[]]$Options = @())
+    param([Parameter(Mandatory)][hashtable]$Common, [string]$Path, [string]$ReportPath, [string]$TestRunners = '1', [string]$ClearIndex = 'TRUE')
     $started = Get-Date
     $clock = [Diagnostics.Stopwatch]::StartNew()
-    $result = Invoke-LabVIEWOperation @Common -Operation LUnit -StopOnCrash -Arguments (@('-ProjectPath', $Path, '-ReportPath', $ReportPath) + $Options)
+    $result = Invoke-LabVIEWOperation @Common -Operation LUnit -StopOnCrash -Arguments @('-ProjectPath', $Path, '-TestRunners', $TestRunners, '-ReportPath', $ReportPath, '-ClearIndex', $ClearIndex)
     if ($result.success -or $result.timedOut -or (Test-Path -LiteralPath $ReportPath)) { return $result }
     if (-not $result.crashed -and -not (Test-LabVIEWErrorReport $started)) { return $result }
     $classes = @(Get-TestClass $Path)
@@ -305,7 +305,7 @@ function Invoke-LUnit {
             # The time limit is for all of it.
             $settings.TimeoutMinutes = [Math]::Round([Math]::Max(0.1, $Common.TimeoutMinutes - $clock.Elapsed.TotalMinutes), 1)
             $begin = Get-Date
-            $result = Invoke-LabVIEWOperation @settings -Operation LUnit -StopOnCrash -Arguments (@('-ProjectPath', $class, '-ReportPath', $report) + $Options)
+            $result = Invoke-LabVIEWOperation @settings -Operation LUnit -StopOnCrash -Arguments @('-ProjectPath', $class, '-TestRunners', $TestRunners, '-ReportPath', $report, '-ClearIndex', $ClearIndex)
             Add-TestReport $result $report
             $crashed = -not $result.success -and -not $result.timedOut -and -not (Test-Path -LiteralPath $report) -and
                 ($result.crashed -or (Test-LabVIEWErrorReport $begin))
