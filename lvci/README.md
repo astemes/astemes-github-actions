@@ -28,6 +28,20 @@ For `test`, a LUnit CLI that logs each finished test then shows how far the run 
 `vip` also stops VI Package Manager.
 In CI it stops the LabVIEW at `LabVIEWPath` whoever started it. Outside CI it leaves programs that were already open.
 
+## When LabVIEW crashes during tests
+
+LabVIEW can crash while it loads and compiles many test classes at once, mostly with an empty compile cache.
+`test` then runs the test classes one at a time and joins their reports into one, within the same time limit. It shows a warning when it does this.
+A class in which LabVIEW crashes again gets one more try with a new LabVIEW. If that crashes too, `test` fails and names the class.
+Nothing changes for tests that finish. Failed tests are never repeated.
+
+It counts as a crash when LabVIEW has written an error report to `LabVIEW Data\LVInternalReports` in the documents folder and then:
+
+- LabVIEWCLI fails without a test report, or
+- LabVIEW stays open but does not use the processor for 60 seconds.
+
+Test classes are the classes in the project, without its dependencies, or in the folder, that have a method named `Test...`, or that inherit from `Test Case.lvclass` or from another test class there.
+
 ## When it fails
 
 - LabVIEWCLI fails. lvci exits with the same code.

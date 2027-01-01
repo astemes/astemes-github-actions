@@ -9,7 +9,7 @@ BeforeAll {
 
     $script:saved = @{}
     foreach ($name in 'GITHUB_WORKSPACE', 'GITHUB_OUTPUT', 'GITHUB_ACTIONS', 'RUNNER_TEMP', 'LabVIEWPath', 'LabVIEWPort',
-        'LVCI_LABVIEWCLI', 'LVCI_TIMEOUT_MINUTES', 'FAKE_ARGS', 'FAKE_MODE', 'FAKE_ARTIFACT') {
+        'LVCI_LABVIEWCLI', 'LVCI_TIMEOUT_MINUTES', 'LVCI_ERROR_REPORTS', 'FAKE_ARGS', 'FAKE_MODE', 'FAKE_ARTIFACT') {
         $saved[$name] = [Environment]::GetEnvironmentVariable($name)
     }
 
@@ -47,6 +47,8 @@ Describe 'lvci' {
         $env:FAKE_ARGS = Join-Path $work 'args.json'
         $env:FAKE_MODE = 'ok'
         $env:FAKE_ARTIFACT = $null
+        $env:LVCI_ERROR_REPORTS = Join-Path $work 'reports'
+        New-Item -ItemType Directory $env:LVCI_ERROR_REPORTS | Out-Null
         $fake = Join-Path $PSScriptRoot 'fake_labviewcli.py'
         if ($onWindows) {
             $env:LVCI_LABVIEWCLI = Join-Path $work 'LabVIEWCLI.cmd'
@@ -80,6 +82,88 @@ Describe 'lvci' {
             $run = Invoke-Lvci test -Path tests
             $run.ExitCode | Should -Be 1
             $run.Result.error | Should -Match 'could not be read'
+        }
+    }
+
+    Context 'test, when LabVIEW crashes' {
+        BeforeEach {
+            function Add-Class([string]$Path, [string]$Parent, [string]$Member) {
+                $file = Join-Path $work $Path
+                New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
+                Set-Content $file "<LVClass><Item Name=`"$Parent`" Type=`"Parent`" URL=`"x`"/><Item Name=`"$Member`" Type=`"VI`" URL=`"x`"/></LVClass>"
+            }
+            Add-Class 'tests/B/B.lvclass' 'Test Case.lvclass' 'Setup.vi'
+            Add-Class 'tests/A/A.lvclass' 'LUnit.lvlib:Test Case.lvclass' 'Test One.vi'
+            Add-Class 'tests/Child/Child.lvclass' 'B.lvclass' 'Setup.vi'
+            Add-Class 'tests/Mock/Mock.lvclass' 'Step.lvclass' 'Run.vi'
+            Add-Class 'tests/Lib/Lib.lvclass' 'Test Case.lvclass' 'Test Lib.vi'
+            Set-Content (Join-Path $work 'tests/All.lvproj') ('<Project><Item Name="My Computer" Type="My Computer">' +
+                '<Item Name="B.lvclass" Type="LVClass" URL="../B/B.lvclass"/><Item Name="F" Type="Folder">' +
+                '<Item Name="Child.lvclass" Type="LVClass" URL="../Child/Child.lvclass"/>' +
+                '<Item Name="A.lvclass" Type="LVClass" URL="../A/A.lvclass"/></Item>' +
+                '<Item Name="Mock.lvclass" Type="LVClass" URL="../Mock/Mock.lvclass"/>' +
+                '<Item Name="Dependencies" Type="Dependencies"><Item Name="Lib.lvclass" Type="LVClass" URL="../Lib/Lib.lvclass"/>' +
+                '<Item Name="V.lvclass" Type="LVClass" URL="/&lt;vilib&gt;/V.lvclass"/></Item></Item></Project>')
+            $env:FAKE_MODE = 'crash'
+        }
+        It 'runs the test classes of the project one at a time and joins the reports' {
+            $run = Invoke-Lvci test -Path tests/All.lvproj
+            $run.ExitCode | Should -Be 0 -Because $run.Text
+            Get-Content "$env:FAKE_ARGS.runs" | Should -Be 'All.lvproj', 'B.lvclass', 'Child.lvclass', 'A.lvclass'
+            $run.Result.tests.total | Should -Be 3
+            $run.Text | Should -Match '::warning.*one at a time'
+            $xml = [xml](Get-Content -Raw (Join-Path $work 'logs/LabVIEWCLI_LUnit.xml'))
+            $xml.testsuites.testsuite.Count | Should -Be 3
+            $xml.testsuites.tests | Should -Be '3'
+            $xml.testsuites.time | Should -Be '1.5'
+        }
+        It 'finds the test classes in a folder' {
+            $run = Invoke-Lvci test -Path tests
+            $run.ExitCode | Should -Be 0 -Because $run.Text
+            Get-Content "$env:FAKE_ARGS.runs" | Should -Be 'tests', 'A.lvclass', 'B.lvclass', 'Child.lvclass', 'Lib.lvclass'
+        }
+        It 'fails without a report when a class crashes by itself, and names it' {
+            $env:FAKE_MODE = 'crashclass'
+            $run = Invoke-Lvci test -Path tests
+            $run.ExitCode | Should -Be 1
+            $run.Result.error | Should -Match '^B\.lvclass: '
+            Get-Content "$env:FAKE_ARGS.runs" | Should -Be 'tests', 'A.lvclass', 'B.lvclass', 'B.lvclass'
+            Join-Path $work 'logs/LabVIEWCLI_LUnit.xml' | Should -Not -Exist
+        }
+        It 'tries a class once more when LabVIEW crashes in it' {
+            $env:FAKE_MODE = 'crashonce'
+            $run = Invoke-Lvci test -Path tests
+            $run.ExitCode | Should -Be 0 -Because $run.Text
+            Get-Content "$env:FAKE_ARGS.runs" | Should -Be 'tests', 'A.lvclass', 'B.lvclass', 'B.lvclass', 'Child.lvclass', 'Lib.lvclass'
+            $run.Result.tests.total | Should -Be 4
+        }
+        It 'does not try again after a failure without a crash' {
+            $env:FAKE_MODE = 'crashnoreport'
+            $run = Invoke-Lvci test -Path tests
+            $run.ExitCode | Should -Be 1
+            @(Get-Content "$env:FAKE_ARGS.runs").Count | Should -Be 1
+        }
+        It 'notices a crashed LabVIEW that stays open' {
+            # Any program that does nothing for a while, under the name of LabVIEW.
+            $program = Join-Path $work $(if ($onWindows) { 'LabVIEW.exe' } else { 'LabVIEW' })
+            Copy-Item $(if ($onWindows) { "$env:windir\System32\PING.EXE" } else { (Get-Command sleep).Path }) $program
+            $idle = Start-Process $program $(if ($onWindows) { '-n 60 127.0.0.1' } else { '60' }) -PassThru
+            try {
+                $watch = New-CrashWatch -LabVIEWPath $program -Since (Get-Date).AddSeconds(-2) -IdleSeconds 1
+                & $watch | Should -BeFalse
+                Start-Sleep 2
+                & $watch | Should -BeFalse -Because 'there is no error report'
+                Set-Content (Join-Path $env:LVCI_ERROR_REPORTS 'x.dmp') 'x'
+                & $watch | Should -BeTrue
+            } finally { $idle | Stop-Process -Force }
+        }
+        It 'stops a program when the check says so' {
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            $run = Invoke-ProcessWithTimeout -FilePath $shell -Arguments '-NoProfile', '-Command', 'Start-Sleep 60' -TimeoutSeconds 50 -StopWhen { $true }
+            $run.Stopped | Should -BeTrue
+            $run.TimedOut | Should -BeFalse
+            $run.ExitCode | Should -Be 1
+            $clock.Elapsed.TotalSeconds | Should -BeLessThan 30
         }
     }
 

@@ -92,12 +92,8 @@ switch ($Command) {
         New-Item -ItemType Directory -Force -Path (Split-Path $report -Parent) | Out-Null
         # An old report must not pass for the result of this run.
         if (Test-Path -LiteralPath $report) { Remove-Item -LiteralPath $report -Force }
-        $result = Invoke-LabVIEWOperation @common -Operation LUnit -Arguments @(
-            '-ProjectPath', (Resolve-WorkspacePath $Path)
-            '-TestRunners', "$TestRunners"
-            '-ReportPath', $report
-            '-ClearIndex', $ClearIndex.ToUpperInvariant()
-        )
+        $result = Invoke-LUnit -Common $common -Path (Resolve-WorkspacePath $Path) -ReportPath $report `
+            -TestRunners "$TestRunners" -ClearIndex $ClearIndex.ToUpperInvariant()
         Add-TestReport $result $report
     }
     'build' {
